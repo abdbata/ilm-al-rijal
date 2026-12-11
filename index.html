@@ -1,0 +1,1911 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>علم الرجال</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: a genealogy chart drawn top-down from عدنان and قحطان. The chart fills a pannable, zoomable canvas; each clan has its own colour; the person card floats over the chart (bottom sheet on phones). */
+:root{
+  --bg:#F2F4F0; --surface:#FFFFFF; --ink:#16221D; --muted:#5C6962; --line:#C6D0C9; --hl:#E2EBDC; --gold:#9C7320; --star:#C8901A;
+  --c-root:#75807A; --c-hashim:#946B0E; --c-mutt:#B4531A; --c-shams:#B02A37; --c-zuhra:#A62C74; --c-asad:#7440A8;
+  --c-adi:#3B3FA8; --c-makh:#1565A8; --c-khaz:#1F7A99; --c-aws:#00786B; --c-taym:#2E7D32; --c-qur:#66731A;
+  --c-adn:#7A5236; --c-qah:#625A86; --c-oth:#5E6A66;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-names:"Amiri","Traditional Arabic","Times New Roman",serif;
+  --f-ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1412; --surface:#17201C; --ink:#E4EBE6; --muted:#98A59E; --line:#33413A; --hl:#22312A; --gold:#D8B05A; --star:#E3B23C; --c-root:#8F9A94; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#17201C; --ink:#E4EBE6; --muted:#98A59E; --line:#33413A; --hl:#22312A; --gold:#D8B05A; --star:#E3B23C; --c-root:#8F9A94; color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{direction:rtl;max-width:1600px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--c-makh);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.ttl{display:grid;gap:6px;min-width:0}
+.eyebrow{font-size:.8rem;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(1.8rem,4.5vw,2.7rem);line-height:1.2;margin:0;text-wrap:balance;display:flex;align-items:center;gap:12px}
+h1 .orn{color:var(--gold);font-family:var(--f-names);font-weight:400}
+.lede{margin:0;max-width:70ch;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem}
+.stats b{font-variant-numeric:tabular-nums;color:var(--c-taym);font-weight:600}
+
+.legend{display:grid;gap:12px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+@media (max-width:820px){.legend{grid-template-columns:1fr}}
+.legend h2{font-family:var(--f-display);font-weight:500;font-size:.95rem;margin:0 0 8px;color:var(--muted)}
+.clans{display:flex;flex-wrap:wrap;gap:6px}
+.clan{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 11px 3px 9px;cursor:pointer;font-size:.84rem}
+.clan:hover{border-color:var(--ink)}
+.sw{width:13px;height:13px;border-radius:4px;background:var(--c);flex:none}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px 12px;font-size:.84rem}
+.kind{display:flex;align-items:center;gap:8px;min-width:0}
+.mini{flex:none;width:34px;height:18px;box-sizing:border-box;border-radius:4px;display:inline-grid;place-items:center;font-size:11px;line-height:1}
+.mini.m{background:var(--c-makh)}
+.mini.f{background:var(--c-zuhra);border-radius:9px}
+.mini.a{border:1.5px solid var(--c-root);background:var(--surface)}
+.mini.p{background:linear-gradient(180deg,#F3D98B,#E2B54E);border:2px double #8A6512}
+.mini.c{border:1.5px dashed var(--gold)}
+.mini.g{border:1.5px dashed var(--c-qah);border-radius:2px}
+.mini.gap{border:none;height:2px;border-top:2px dashed var(--muted);border-radius:0}
+.bdg{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:11px;flex:none}
+.b-ashara{color:var(--star)} .b-umm{color:var(--c-zuhra)} .b-bayt{color:var(--c-hashim)}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search input{width:100%;box-sizing:border-box;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.search input::placeholder{color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:.86rem;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pdf{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;padding:8px 16px;display:inline-flex;gap:8px;align-items:center}
+.btn.pdf:disabled{opacity:.55;cursor:default}
+.btn.pdf svg{width:16px;height:16px}
+.grp{display:flex;gap:6px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:.84rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.results{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:10px}
+.results .rh{width:100%;font-size:.8rem;color:var(--muted)}
+.res{border:1px solid var(--line);border-inline-start:4px solid var(--c);background:var(--bg);border-radius:8px;padding:3px 10px;cursor:pointer;text-align:start;display:grid;line-height:1.35}
+.res .rn{font-family:var(--f-names);font-size:1.02rem;font-weight:700}
+.res .rs{font-size:.72rem;color:var(--muted)}
+.msg{font-size:.82rem;color:var(--muted)}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.86rem;padding:6px 12px;background:var(--hl);border-radius:8px;margin-bottom:10px}
+.crumbs button{background:none;border:none;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:var(--f-names);font-size:1rem}
+
+.viewport{position:relative;height:clamp(460px,76vh,1000px);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;cursor:grab;
+  background-color:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:22px 22px}
+.viewport.drag{cursor:grabbing}
+.stage{position:absolute;top:0;left:0;transform-origin:0 0;direction:ltr}
+.stage svg{position:absolute;top:0;left:0;overflow:visible}
+.link{fill:none;stroke-width:1.7}
+.link.gap{stroke-dasharray:5 4}
+
+.node{position:absolute;box-sizing:border-box;width:140px;height:50px;border-radius:7px;direction:rtl;cursor:pointer;
+  display:grid;align-content:center;justify-items:center;padding:0 8px;text-align:center;border:1.5px solid var(--c);background:var(--c);color:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.node .n{font-family:var(--f-names);font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.node .n.sm{font-size:13px}
+.node .s{font-size:10.5px;line-height:1.35;opacity:.92;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.node.fem{border-radius:25px}
+.node.anc{background:var(--surface);color:var(--ink);border-color:color-mix(in srgb,var(--c) 78%,var(--ink));box-shadow:none}
+.node.anc .n{font-weight:400;color:var(--ink)}
+.node.anc .s{color:var(--muted)}
+.node.prophet{background:linear-gradient(180deg,#F5DD92,#E2B54E);border:3px double #8A6512;color:#3A2900;box-shadow:0 0 0 4px color-mix(in srgb,#E2B54E 35%,transparent)}
+.node.prophet .n{font-size:16px}
+.node.young{background:var(--surface);color:var(--ink);border:1.5px dashed var(--gold);box-shadow:none}
+.node.young .s{color:var(--muted)}
+.node.grp{background:var(--surface);color:var(--c);border-style:dashed;border-radius:3px;box-shadow:none}
+.node.grp .n{font-family:var(--f-display);font-weight:500;font-size:14px}
+.node:hover{filter:brightness(1.07)}
+.node.sel{outline:3px solid var(--ink);outline-offset:3px}
+.node.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%,45%{box-shadow:0 0 0 7px var(--star)}100%{box-shadow:0 0 0 0 transparent}}
+.node .bd{position:absolute;top:-9px;left:-7px;display:flex;gap:2px}
+.node .bd span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--surface);border:1px solid var(--line);font-size:10px;line-height:1}
+.tg{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);min-width:20px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:11px;line-height:16px;cursor:pointer;font-family:var(--f-ui)}
+.tg:hover{border-color:var(--ink)}
+
+.zoom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;display:grid;gap:4px;z-index:3}
+.zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.zoom button.wide{font-size:.72rem}
+.hint{position:absolute;top:10px;right:12px;font-size:.75rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 9px;z-index:2;pointer-events:none}
+
+aside.card{direction:rtl;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start;z-index:4;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+@media (min-width:900px){aside.card{position:absolute;top:12px;left:12px;bottom:12px;width:330px;overflow:auto}}
+@media (max-width:899.98px){aside.card{position:fixed;inset:auto 0 0 0;max-height:60vh;overflow:auto;border-radius:16px 16px 0 0;
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+.close{justify-self:end;border:1px solid var(--line);background:none;border-radius:8px;padding:1px 10px;cursor:pointer;font-size:.84rem}
+.c-top{display:flex;gap:8px;align-items:center;font-size:.78rem;color:var(--muted)}
+.c-name{font-family:var(--f-names);font-weight:700;font-size:1.7rem;line-height:1.3;margin:0;color:var(--ink)}
+.c-hon{font-family:var(--f-names);color:var(--c-taym);font-size:1rem}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:.76rem;padding:2px 9px;border-radius:999px;border:1px solid var(--line);display:inline-flex;gap:5px;align-items:center}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:.9rem}
+dl.facts dt{color:var(--muted)} dl.facts dd{margin:0}
+.nasab{font-family:var(--f-names);font-size:1.1rem;line-height:1.9;background:var(--bg);border-radius:10px;padding:9px 13px;margin:0;border-inline-start:4px solid var(--c)}
+.nasab .lbl{display:block;font-family:var(--f-ui);font-size:.72rem;color:var(--muted)}
+.note{margin:0;line-height:1.85}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links .h{width:100%;font-size:.76rem;color:var(--muted)}
+.lnk{border:1px solid var(--line);border-inline-start:3px solid var(--c);background:none;border-radius:7px;padding:1px 9px;cursor:pointer;font-family:var(--f-names);font-size:1rem}
+.focusbtn{border:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.86rem;justify-self:start}
+
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted);display:grid;gap:8px;max-width:85ch}
+footer p{margin:0}
+@media (prefers-reduced-motion:reduce){.node.flash{animation:none}}
+
+/* ——— shared nav ——— */
+:root{ --g0:#1baf7a; --g1:#2a78d6; --g2:#eb6834; --g3:#eda100; --ok:#2E7D32; --warn:#B26A00; --bad:#B3261E; --nav:#FFFFFF }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --g0:#199e70; --g1:#3987e5; --g2:#d95926; --g3:#c98500; --ok:#6CBD92; --warn:#E3A94B; --bad:#F08A80; --nav:#151D1A }}
+:root[data-theme="dark"]{ --g0:#199e70; --g1:#3987e5; --g2:#d95926; --g3:#c98500; --ok:#6CBD92; --warn:#E3A94B; --bad:#F08A80; --nav:#151D1A }
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--nav)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:var(--nav);border-bottom:1px solid var(--line);direction:rtl}
+nav.tabs .in{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:6px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .brand{font-family:var(--f-display);font-weight:700;font-size:1.15rem;white-space:nowrap;display:flex;gap:8px;align-items:center}
+nav.tabs .brand span{color:var(--gold);font-family:var(--f-names);font-weight:400}
+nav.tabs .tl{display:flex;gap:4px}
+nav.tabs .tab{border:1px solid transparent;background:none;border-radius:9px;padding:6px 13px;cursor:pointer;white-space:nowrap;font-size:.92rem;color:var(--muted);display:inline-flex;gap:7px;align-items:center}
+nav.tabs .tab:hover{color:var(--ink);border-color:var(--line)}
+nav.tabs .tab[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+nav.tabs .tab .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
+nav.tabs .where{margin-inline-start:auto;font-size:.8rem;color:var(--muted);white-space:nowrap}
+[hidden],.view[hidden],.drawer[hidden]{display:none!important}
+
+/* ——— Bukhari ——— */
+.bk-head{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.bk-layout{display:grid;gap:16px;align-items:start}
+@media (min-width:980px){.bk-layout{grid-template-columns:340px minmax(0,1fr)}}
+.bk-side{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+@media (min-width:980px){.bk-side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);max-height:calc(100vh - 80px);grid-template-rows:auto auto auto auto minmax(0,1fr)}}
+.bk-side label{font-size:.78rem;color:var(--muted)}
+.bk-side select,.bk-side input{width:100%;box-sizing:border-box;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.row2{display:flex;gap:6px;flex-wrap:wrap}
+.sbtn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.8rem;white-space:nowrap}
+.sbtn:hover{border-color:var(--ink)}
+.sbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lhead{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hlist{overflow:auto;display:grid;gap:4px;align-content:start;max-height:60vh;padding-inline-end:2px}
+@media (min-width:980px){.hlist{max-height:none}}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:start;border:1px solid transparent;background:none;border-radius:9px;padding:6px 8px;cursor:pointer}
+.hrow:hover{background:var(--hl)}
+.hrow[aria-current="true"]{background:var(--hl);border-color:var(--line)}
+.hrow .no{grid-row:span 2;font-variant-numeric:tabular-nums;font-weight:600;color:var(--muted);font-size:.85rem;min-width:2.6em;padding-top:2px}
+.hrow .tx{font-family:var(--f-names);font-size:1rem;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .by{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-main{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.panel h3{font-family:var(--f-display);font-weight:500;font-size:1.05rem;margin:0 0 4px}
+.panel .sub{font-size:.82rem;color:var(--muted);margin:0 0 12px}
+.hnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.hnum{font-family:var(--f-display);font-size:1.5rem;font-weight:700}
+.hnum small{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);font-weight:400;margin-inline-start:8px}
+.crumb{font-size:.88rem;color:var(--muted);margin:6px 0 14px}
+.crumb b{color:var(--ink);font-weight:600}
+.matn{font-family:var(--f-names);font-size:1.38rem;line-height:2.1;margin:0;text-wrap:pretty}
+.full{font-family:var(--f-names);font-size:1.12rem;line-height:2;color:var(--ink);margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--bg)}
+.tgl{margin-top:10px}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+
+.chain{display:grid;gap:0;justify-items:center}
+.cn{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;width:min(100%,480px);box-sizing:border-box;border:1px solid var(--line);border-inline-start:6px solid var(--gc);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer;text-align:start}
+.cn:hover{border-color:var(--ink);border-inline-start-color:var(--gc)}
+.cn .ix{grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gc);color:#fff;font-size:.78rem;font-weight:600}
+.cn .nm2{font-family:var(--f-names);font-weight:700;font-size:1.12rem;line-height:1.3}
+.cn .mt{font-size:.76rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.cn.prophet{--gc:var(--gold);cursor:default;background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.cn.prophet .ix{color:#2b1d00}
+.arrow{font-size:.72rem;color:var(--muted);padding:2px 0;line-height:1.2;text-align:center}
+.arrow::before{content:"";display:block;width:2px;height:12px;background:var(--line);margin:0 auto 1px}
+.grade{font-size:.72rem;padding:0 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.gr-sah{color:var(--gold)} .gr-ok{color:var(--ok)} .gr-warn{color:var(--warn)} .gr-bad{color:var(--bad)} .gr-na{color:var(--muted)}
+
+.tl-wrap{overflow-x:auto}
+.tl-svg{display:block;width:100%;min-width:640px;height:auto;font-family:var(--f-ui)}
+.tl-svg text{fill:var(--ink)}
+.tl-svg .mut{fill:var(--muted)}
+.tl-svg .grid{stroke:var(--line);stroke-width:1}
+.tl-svg .era{fill:var(--hl)}
+.tl-svg .era2{fill:color-mix(in srgb,var(--hl) 55%,var(--surface))}
+.tl-svg .ov{fill:var(--ink);opacity:.07}
+.tl-svg .hij{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:4 3}
+.tl-svg .bar{cursor:pointer}
+.tl-svg .bar:hover{filter:brightness(1.1)}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.legend2 i{width:14px;height:10px;border-radius:3px;background:var(--c);display:inline-block}
+.facts2{display:flex;flex-wrap:wrap;gap:8px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);display:grid;gap:2px;min-width:120px}
+.fact b{font-size:1.25rem;font-variant-numeric:tabular-nums;font-family:var(--f-display);font-weight:500}
+.fact span{font-size:.76rem;color:var(--muted)}
+.fact button{justify-self:start}
+.note2{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+
+/* drawer */
+.drawer{direction:rtl;position:fixed;z-index:40;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.22);display:grid;gap:12px;align-content:start;overflow:auto}
+@media (min-width:900px){.drawer{top:calc(env(safe-area-inset-top,0px) + 70px);left:max(16px,env(safe-area-inset-left,0px));bottom:16px;width:400px;border-radius:16px;padding:20px}}
+@media (max-width:899.98px){.drawer{inset:auto 0 0 0;max-height:72vh;border-radius:16px 16px 0 0;padding:18px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+.drawer .dn{font-family:var(--f-names);font-weight:700;font-size:1.6rem;line-height:1.3;margin:0}
+.drawer .full-n{font-family:var(--f-names);font-size:1.02rem;line-height:1.8;color:var(--muted);margin:0}
+.drawer dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:.88rem}
+.drawer dt{color:var(--muted)} .drawer dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mini-list{display:grid;gap:4px}
+.mini-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:none;background:none;padding:3px 4px;border-radius:6px;cursor:pointer;text-align:start}
+.mini-list button:hover{background:var(--hl)}
+.mini-list .mb{position:relative;height:18px;display:flex;align-items:center}
+.mini-list .mb i{position:absolute;inset-inline-start:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:var(--gc);opacity:.35}
+.mini-list .mb span{position:relative;font-family:var(--f-names);font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-start:4px}
+.mini-list em{font-style:normal;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.nums{display:flex;flex-wrap:wrap;gap:4px}
+.nums button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 7px;font-size:.78rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.nums button:hover{border-color:var(--ink)}
+.h4{font-size:.8rem;color:var(--muted);margin:4px 0 0;font-weight:600}
+.btn2{border:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.86rem;justify-self:start}
+.bkhook{display:grid;gap:6px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:.88rem}
+
+/* rawi tab */
+.cols{display:grid;gap:16px}
+@media (min-width:1100px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hbar{display:grid;gap:3px}
+.hbar button{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;border:none;background:none;padding:2px 4px;border-radius:6px;cursor:pointer;text-align:start}
+.hbar button:hover{background:var(--hl)}
+.hbar .lb{font-family:var(--f-names);font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .tr{display:flex;align-items:center;gap:6px;min-width:0}
+.hbar .tr i{height:14px;border-radius:0 4px 4px 0;background:var(--c);display:block;min-width:2px}
+.hbar .tr em{font-style:normal;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.hbar button.hi .tr i{background:var(--gold)}
+.tbl-wrap{overflow-x:auto}
+table.dir{width:100%;border-collapse:collapse;font-size:.88rem}
+table.dir th{text-align:start;font-weight:600;color:var(--muted);font-size:.78rem;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.dir td{padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);vertical-align:top}
+table.dir tr{cursor:pointer}
+table.dir tbody tr:hover{background:var(--hl)}
+table.dir .nm3{font-family:var(--f-names);font-size:1.02rem;font-weight:700;display:flex;gap:7px;align-items:center}
+table.dir .nm3 i{width:9px;height:9px;border-radius:50%;background:var(--gc);flex:none}
+table.dir td.num{font-variant-numeric:tabular-nums;text-align:end}
+.dfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.dfilter input{flex:1 1 220px;max-width:360px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+
+/* sources */
+.src{display:grid;gap:14px;max-width:900px}
+.src .panel p,.src .panel li{line-height:1.9}
+.src ol,.src ul{margin:6px 0 0;padding-inline-start:22px}
+.src .tagx{font-size:.72rem;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--muted);margin-inline-start:6px;white-space:nowrap}
+.src code{font-size:.85em;background:var(--bg);padding:0 5px;border-radius:4px;direction:ltr;unicode-bidi:embed}
+.loading{color:var(--muted);font-size:.9rem;padding:20px 0}
+
+.syms{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center}
+.syms span{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:5px;border:1px solid var(--line);font-size:.78rem;color:var(--muted);opacity:.45;font-family:var(--f-names);font-weight:700}
+.syms span.on{opacity:1;color:var(--ink);border-color:var(--ink);background:var(--hl)}
+.syms em{font-style:normal;font-size:.74rem;color:var(--gold);margin-inline-start:4px;white-space:nowrap}
+
+.jgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.jcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.jtop{display:flex;align-items:center;gap:10px}
+.jn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-size:1rem}
+.jt{font-size:.76rem;color:var(--muted)}
+.jcard h3{font-family:var(--f-names);font-weight:700;font-size:1.25rem;line-height:1.5;margin:0}
+.jx{font-family:var(--f-names);font-size:1.02rem;line-height:1.9;margin:0;color:var(--muted)}
+.jsah{justify-self:start;border:1px solid var(--line);border-inline-start:4px solid var(--gc);background:var(--bg);border-radius:8px;padding:2px 10px;cursor:pointer;font-family:var(--f-names);font-size:.98rem}
+.jrefs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.jrefs .h4{margin:0}
+</style>
+
+<nav class="tabs" aria-label="أقسام الموقع"><div class="in">
+  <div class="brand"><span>۞</span> علم الرجال</div>
+  <div class="tl" role="tablist">
+    <button class="tab" type="button" data-v="tree"><span class="dot"></span>شجرة الأنساب</button>
+    <button class="tab" type="button" data-v="hadith"><span class="dot"></span>الكتب الستة</button>
+    <button class="tab" type="button" data-v="jami"><span class="dot"></span>جامع العلوم والحكم</button>
+    <button class="tab" type="button" data-v="rawi"><span class="dot"></span>الرواة</button>
+    <button class="tab" type="button" data-v="sources"><span class="dot"></span>المصادر</button>
+  </div>
+  <div class="where" id="navWhere"></div>
+</div></nav>
+<section class="wrap view" id="view-tree" dir="rtl" lang="ar">
+  <header class="top">
+    <div class="ttl">
+      <div class="eyebrow">من علم الأنساب وعلم الرجال</div>
+      <h1><span class="orn">۞</span> شجرة أنساب الصحابة</h1>
+      <p class="lede">من عدنان وقحطان نزولًا إلى أشهر صحابة رسول الله ﷺ. لكل بطن لون، واضغط على أي اسم لترى نسبه الكامل وترجمته.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="legend" aria-label="دليل الألوان والرموز">
+    <div>
+      <h2>البطون والقبائل (اضغط للانتقال)</h2>
+      <div class="clans" id="clans"></div>
+    </div>
+    <div>
+      <h2>دليل الرموز</h2>
+      <div class="kinds">
+        <span class="kind"><span class="mini p"></span>رسول الله ﷺ</span>
+        <span class="kind"><span class="mini m"></span>صحابي (مربع ملوّن)</span>
+        <span class="kind"><span class="mini f"></span>صحابية (حواف دائرية)</span>
+        <span class="kind"><span class="mini a"></span>من الآباء والأجداد</span>
+        <span class="kind"><span class="mini c"></span>من أولاده ﷺ، مات صغيرًا</span>
+        <span class="kind"><span class="mini g"></span>أصل أو قبيلة</span>
+        <span class="kind"><span class="mini gap"></span>أجيال لم تُذكر</span>
+        <span class="kind"><span class="bdg b-ashara">★</span>من العشرة المبشرين</span>
+        <span class="kind"><span class="bdg b-umm">◆</span>من أمهات المؤمنين</span>
+        <span class="kind"><span class="bdg b-bayt">✦</span>من آل البيت</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="search">
+      <input id="q" type="search" placeholder="ابحث: أبو عبيدة، عائشة، أنس…" autocomplete="off" aria-label="ابحث عن صحابي">
+    </div>
+    <div class="grp">
+      <button class="btn" id="expandAll" type="button">فتح كل الفروع</button>
+      <button class="btn" id="collapseAll" type="button">طيّ الفروع</button>
+    </div>
+    <button class="btn pdf" id="pdfBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span id="pdfLbl">تحميل الشجرة PDF</span>
+    </button>
+    <span class="msg" id="pdfMsg">يُحفظ ما يظهر في الشجرة الآن، بدقة عالية.</span>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="تصفية"></div>
+  <div class="results" id="results" hidden></div>
+  <div class="crumbs" id="crumbs" hidden></div>
+
+  <div class="viewport" id="vp">
+    <div class="stage" id="stage"><svg id="links"></svg><div id="nodes"></div></div>
+    <div class="hint">اسحب للتنقل · العجلة أو الأصابع للتكبير</div>
+    <div class="zoom">
+      <button type="button" id="zin" aria-label="تكبير">+</button>
+      <button type="button" id="zout" aria-label="تصغير">−</button>
+      <button type="button" id="zfit" class="wide" aria-label="ملاءمة الشاشة">كامل</button>
+      <button type="button" id="zhome" class="wide" aria-label="العودة إلى القمة">القمة</button>
+    </div>
+    <aside class="card" id="card" hidden aria-live="polite"></aside>
+  </div>
+
+  <footer>
+    <p><b>عن هذه الشجرة:</b> النسب منقول على المشهور في كتب الأنساب والتراجم، مثل «جمهرة أنساب العرب» لابن حزم، و«الاستيعاب» لابن عبد البر، و«أسد الغابة» لابن الأثير، و«الإصابة» لابن حجر. وسنوات الوفاة بالهجري على أشهر الأقوال، وفي كثير منها خلاف.</p>
+    <p>عدد الصحابة يزيد على عشرة آلاف، فهذه مختارات من أشهرهم ومن ترجع إليهم الأنساب. والشجرة تتبع النسب من جهة الآباء، وتُذكر الأمهات في التراجم. والخط المتقطع يعني أجيالًا وسطى لم تُذكر.</p>
+  </footer>
+</section>
+
+<section class="wrap view" id="view-hadith" dir="rtl" lang="ar" hidden>
+  <div class="bk-head">
+    <div class="ttl">
+      <div class="eyebrow" id="hdEyebrow"></div>
+      <h1><span class="orn">۞</span> <span id="hdTitle">صحيح البخاري</span> ورجاله</h1>
+      <div class="row2" id="colBar" role="group" aria-label="اختر الكتاب" style="margin-bottom:6px"></div>
+      <p class="lede">اقرأ الحديث، وتتبّع رجال سنده من الصحابي إلى صاحب الكتاب، وانظر في خط زمني متى عاش كل راوٍ وكم سنة عاصر من روى عنه. اضغط على أي راوٍ لترى ترجمته وعدد أحاديثه.</p>
+    </div>
+    <div class="stats" id="bkStats"><span class="loading">جارٍ تحميل البيانات…</span></div>
+  </div>
+  <div class="bk-layout">
+    <aside class="bk-side">
+      <div><label for="bkBook">الكتاب</label><select id="bkBook"></select></div>
+      <div><label for="bkQ">ابحث برقم الحديث أو بكلمة من متنه</label><input id="bkQ" type="search" placeholder="مثال: ١ أو إنما الأعمال" autocomplete="off"></div>
+      <div class="row2">
+        <button class="sbtn" type="button" id="bkFull">بحث في النص الكامل</button>
+        <button class="sbtn" type="button" id="bkThul" aria-pressed="false">أعلى الأسانيد</button>
+        <button class="sbtn" type="button" id="bkRand">حديث عشوائي</button>
+      </div>
+      <div class="lhead"><span id="bkLTitle"></span><button class="sbtn" type="button" id="bkLClear" hidden>عودة للكتاب</button></div>
+      <div class="hlist" id="bkList"></div>
+    </aside>
+    <div class="bk-main" id="bkMain"><div class="panel loading">جارٍ تحميل البيانات…</div></div>
+  </div>
+</section>
+
+<section class="wrap view" id="view-jami" dir="rtl" lang="ar" hidden>
+  <div class="bk-head">
+    <div class="ttl">
+      <div class="eyebrow">للحافظ زين الدين عبد الرحمن بن أحمد بن رجب الحنبلي (٧٣٦–٧٩٥هـ)</div>
+      <h1><span class="orn">۞</span> جامع العلوم والحكم</h1>
+      <p class="lede">«جامع العلوم والحكم في شرح خمسين حديثًا من جوامع الكلم». شرح فيه ابن رجب الأربعين النووية، وهي اثنان وأربعون حديثًا، وزاد عليها ثمانية فصارت خمسين. هنا الأحاديث الخمسون، وكل حديث مربوط بموضعه في الكتب الستة بسنده ورجاله والخط الزمني لرواته.</p>
+    </div>
+  </div>
+  <div class="dfilter"><input id="jmQ" type="search" placeholder="ابحث في الأحاديث الخمسين" autocomplete="off" aria-label="ابحث في الأحاديث الخمسين"><div class="row2" id="jmFilter"></div></div>
+  <div class="jgrid" id="jmList"><div class="loading">جارٍ التحميل…</div></div>
+  <p class="note2" style="margin-top:14px">نص الحديث المعروض من أول موضع مذكور له، والمواضع وُجدت بالبحث في نصوص البيانات والتحقق من الصحابي الراوي. أما شرح ابن رجب نفسه فغير مضمّن في الموقع، فارجع إلى الكتاب.</p>
+</section>
+
+<section class="wrap view" id="view-rawi" dir="rtl" lang="ar" hidden>
+  <div class="bk-head">
+    <div class="ttl">
+      <div class="eyebrow">رجال الكتب الستة</div>
+      <h1><span class="orn">۞</span> الرواة وطبقاتهم</h1>
+      <p class="lede">من أكثر الصحابة رواية؟ ومن عاش في أي عصر؟ وما أعلى الأسانيد وأشهر الطرق؟ كل رقم هنا محسوب من أسانيد الكتاب المختار في قاعدة البيانات المذكورة في صفحة المصادر.</p>
+      <div class="row2" id="rwCol" role="group" aria-label="اختر الكتاب" style="margin-top:6px"></div>
+    </div>
+    <div class="stats" id="rwStats"></div>
+  </div>
+  <div class="cols">
+    <div class="panel"><h3>أكثر الصحابة رواية في <span class="colName">صحيح البخاري</span></h3><p class="sub">عدد الأحاديث التي يكون فيها الصحابي أول السند (مع المكرر). اضغط على الاسم لترى ترجمته.</p><div class="hbar" id="rwTop"></div></div>
+    <div class="panel"><h3>أكثر الرواة ورودًا في الأسانيد</h3><p class="sub">من التابعين ومن بعدهم، بعدد الأحاديث التي يرد فيها الاسم في السند.</p><div class="hbar" id="rwTop2"></div></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>عاشوا في عصر واحد: أعمار أشهر الصحابة الرواة</h3><p class="sub">كل شريط من سنة الميلاد إلى سنة الوفاة بالتقويم الهجري. الجزء الباهت يعني أن سنة الميلاد تقديرية.</p><div class="tl-wrap" id="rwTL"></div></div>
+  <div class="cols" style="margin-top:16px">
+    <div class="panel"><h3>طول الإسناد</h3><p class="sub">عدد الرواة بين صاحب الكتاب والنبي ﷺ (والصحابي منهم). الإسناد الأقصر أعلى. العدد بحسب طرق البيانات، وقد يزيد على المشهور عند العلماء (مثل ثلاثيات البخاري الاثنين والعشرين) لأن بعض الطرق المحوَّلة تُحسب على حدة.</p><div class="hbar" id="rwLen"></div></div>
+    <div class="panel"><h3>أشهر الطرق إلى الصحابة</h3><p class="sub">أكثر سلاسل الرواة الثلاثة الأولى تكرارًا. اضغط لعرض أحاديثها.</p><div class="hbar" id="rwPaths"></div></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>دليل الرواة</h3><p class="sub">جميع رواة أسانيد الكتب الستة في قاعدة البيانات، مرتبين بعدد رواياتهم في الكتاب المختار. الرموز على طريقة ابن حجر في تقريب التهذيب: خ البخاري، م مسلم، د أبو داود، ت الترمذي، س النسائي، ق ابن ماجه، وع لمن روى له الجماعة.</p>
+    <div class="dfilter"><input id="rwQ" type="search" placeholder="ابحث باسم الراوي أو كنيته" autocomplete="off" aria-label="ابحث باسم الراوي"><div class="row2" id="rwGen"></div></div>
+    <div class="tbl-wrap"><table class="dir"><thead><tr><th>الراوي</th><th>الطبقة</th><th>رتبته عند ابن حجر</th><th>الوفاة</th><th>الكتب الستة</th><th id="rwColTh">العدد</th></tr></thead><tbody id="rwBody"></tbody></table></div>
+    <div style="margin-top:10px"><button class="sbtn" type="button" id="rwMore">عرض المزيد</button></div>
+  </div>
+</section>
+
+<section class="wrap view" id="view-sources" dir="rtl" lang="ar" hidden>
+  <div class="bk-head">
+    <div class="ttl">
+      <div class="eyebrow">المراجع والمصادر</div>
+      <h1><span class="orn">۞</span> المصادر</h1>
+      <p class="lede">من أين جاءت كل معلومة في هذا الموقع، وما الذي ينبغي التنبه له.</p>
+    </div>
+  </div>
+  <div class="src">
+    <div class="panel">
+      <h3>١. نصوص الكتب الستة وأسانيدها <span class="tagx">مصدر البيانات</span></h3>
+      <p>نص الأحاديث، والكتب والأبواب، وسلاسل الرواة لكل حديث، مأخوذة من مشروع <b>«الكشاف: محرك بحثي بصري لتتبع شجرة أسانيد الأحاديث النبوية»</b> للباحث عمر الشافعي، المنشور برخصة GPL-3.0 على GitHub:</p>
+      <ul>
+        <li><code>github.com/OmarShafie/hadith</code>: الملف <code>data/nine_books_data.csv</code> (نصوص الكتب التسعة وأسانيدها، واستُخرج منه الكتب الستة).</li>
+        <li><b>صحيح البخاري</b> (خ): ٧٬١٨٨ حديثًا من أصل ٧٬٥٦٣، بترقيم فتح الباري.</li>
+        <li><b>صحيح مسلم</b> (م): ٧٬٦٤١ رواية، بترقيم محمد فؤاد عبد الباقي مع رقم التسلسل، لأن روايات الحديث الواحد تشترك في رقم عبد الباقي.</li>
+        <li><b>سنن أبي داود</b> (د): ٥٬٢١٤ حديثًا.</li>
+        <li><b>جامع الترمذي</b> (ت): ٤٬٣٢١ رواية.</li>
+        <li><b>سنن النسائي (المجتبى)</b> (س): ٥٬٧٦٠ حديثًا.</li>
+        <li><b>سنن ابن ماجه</b> (ق): ٤٬٤١٨ رواية، منها زيادات أبي الحسن القطان راوي السنن.</li>
+        <li>الأرقام كما في البيانات، وقد يختلف ترقيم بعض الكتب في مواضع عن الطبعة التي بين يديك (مثل أواخر سنن أبي داود). والأحاديث التي ليس لها سند مفهرس في البيانات لا تظهر.</li>
+        <li>صحيحا البخاري ومسلم أصح الكتب بعد كتاب الله عند أهل العلم. أما السنن الأربع ففيها الصحيح والحسن والضعيف، والموقع لا يعرض حكمًا على الأحاديث، فارجع إلى كتب التخريج وأحكام أهل العلم.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>٢. تراجم الرواة وطبقاتهم ورتبهم <span class="tagx">مصدر البيانات</span></h3>
+      <p>من المشروع نفسه، الملفان <code>data/rawi_data.csv</code> و<code>data/narrators_data.csv</code>. وتعود معلوماتهما إلى كتب الرجال المعروفة:</p>
+      <ul>
+        <li><b>تقريب التهذيب</b> للحافظ ابن حجر العسقلاني (ت ٨٥٢هـ): الطبقة ورتبة الراوي (ثقة، صدوق…).</li>
+        <li>أقوال الإمام <b>الذهبي</b> (ت ٧٤٨هـ) في الرواة، كما في عمود «رتبته عند الذهبي».</li>
+        <li>سنوات الوفاة كما وردت في التراجم، وفيها أقوال متعددة. حين لا تُعرف سنة الميلاد يقدّرها الموقع بخمس وستين سنة قبل الوفاة، ويظهر ذلك باهتًا في الخط الزمني.</li>
+      </ul>
+      <p class="note2">تنبيه منقول عن صاحب البيانات: رتب الرواة المستخرجة من تقريب التهذيب لا تغني عن النظر في تراجمهم، ولا يُحكم على الحديث بها وحدها. وأحاديث صحيح البخاري متلقاة بالقبول عند أهل العلم.</p>
+    </div>
+    <div class="panel">
+      <h3>٣. شجرة الأنساب <span class="tagx">جُمعت يدويًا</span></h3>
+      <p>كُتبت الشجرة على المشهور في كتب الأنساب والتراجم التالية، ولم تُراجع صفحة صفحة على طبعاتها، فيُرجى مراجعة أهل الاختصاص قبل الاعتماد عليها:</p>
+      <ol>
+        <li><b>جمهرة أنساب العرب</b>، لابن حزم الأندلسي (ت ٤٥٦هـ).</li>
+        <li><b>الاستيعاب في معرفة الأصحاب</b>، لابن عبد البر (ت ٤٦٣هـ).</li>
+        <li><b>أسد الغابة في معرفة الصحابة</b>، لعز الدين ابن الأثير (ت ٦٣٠هـ).</li>
+        <li><b>الإصابة في تمييز الصحابة</b>، لابن حجر العسقلاني (ت ٨٥٢هـ).</li>
+      </ol>
+      <p class="note2">سنوات الوفاة في الشجرة على أشهر الأقوال. وحيث لم تُذكر الأجيال الوسطى وُضعت علامة الخط المتقطع.</p>
+    </div>
+    <div class="panel">
+      <h3>جامع العلوم والحكم <span class="tagx">قائمة الأحاديث</span></h3>
+      <p>قائمة الأحاديث الخمسين من كتاب <b>جامع العلوم والحكم</b> لابن رجب الحنبلي (ت ٧٩٥هـ)، وأولها <b>الأربعون النووية</b> للإمام النووي (ت ٦٧٦هـ). عناوين الأحاديث كما اشتهرت، ونصوصها ومواضعها من بيانات الكتب الستة المذكورة أعلاه. الحديثان ٣٠ و٤١ ليسا في الكتب الستة.</p>
+    </div>
+    <div class="panel">
+      <h3>٤. للاستزادة <span class="tagx">لم تُستعمل مباشرة</span></h3>
+      <ul>
+        <li><b>فتح الباري بشرح صحيح البخاري</b>، لابن حجر العسقلاني.</li>
+        <li><b>تهذيب الكمال في أسماء الرجال</b>، للمزي، و<b>تهذيب التهذيب</b>، لابن حجر.</li>
+        <li><b>سير أعلام النبلاء</b>، و<b>الكاشف</b>، للذهبي.</li>
+        <li><b>الطبقات الكبرى</b>، لابن سعد.</li>
+        <li><b>السيرة النبوية</b>، لابن هشام.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>٥. أدوات الموقع</h3>
+      <ul>
+        <li>الخطوط: Amiri وReem Kufi وIBM Plex Sans Arabic (رخصة SIL Open Font).</li>
+        <li>مكتبة jsPDF لإنشاء ملف PDF (رخصة MIT).</li>
+        <li>العصور في الخط الزمني: العهد النبوي (من البعثة إلى ١١هـ)، الخلفاء الراشدون (١١–٤٠هـ)، الدولة الأموية (٤١–١٣٢هـ)، الدولة العباسية (من ١٣٢هـ).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<aside class="drawer" id="drawer" hidden aria-live="polite"></aside>
+
+<script>
+const D = [
+// ——— عدنان ———
+["adnan",null,"عدنان","a",{x:"النسب إلى عدنان متفق عليه عند النسابين، وما فوقه إلى إسماعيل بن إبراهيم عليهما السلام مختلف فيه."}],
+["maad","adnan","معد","a"],
+["nizar","maad","نزار","a"],
+["mudar","nizar","مضر","a"],
+["rabia","nizar","ربيعة","a",{x:"ربيعة بن نزار، أصل قبائل ربيعة كبكر وتغلب والنمر بن قاسط."}],
+["ilyas","mudar","إلياس","a"],
+["qays","mudar","قيس عيلان","a",{x:"أصل قبائل قيس، ومنها هوازن وسُليم وغطفان."}],
+["mudrika","ilyas","مدركة","a",{l:"واسمه عامر"}],
+["hudhayl","mudrika","هذيل","a",{x:"هذيل بن مدركة، قبيلة مشهورة بالفصاحة والشعر."}],
+["khuzayma","mudrika","خزيمة","a"],
+["asadkh","khuzayma","أسد","a",{x:"أسد بن خزيمة، أصل بني أسد."}],
+["kinana","khuzayma","كنانة","a"],
+["nadr","kinana","النضر","a",{x:"قال كثير من النسابين: كل من ولده النضر فهو قرشي."}],
+["abdmanat","kinana","عبد مناة","a"],
+["malik","nadr","مالك","a"],
+["fihr","malik","فهر","a",{x:"وقيل إن فهرًا هو قريش، وإليه جماع قريش."}],
+["ghalib","fihr","غالب","a"],
+["harithf","fihr","الحارث","a"],
+["luayy","ghalib","لؤي","a"],
+["kaab","luayy","كعب","a",{x:"كعب بن لؤي، كان يجمع قومه يوم العروبة (الجمعة) فيخطبهم."}],
+["amirl","luayy","عامر","a",{x:"عامر بن لؤي، ومنهم بنو عامر بن لؤي من قريش."}],
+["murra","kaab","مرة","a"],
+["adik","kaab","عدي","a",{x:"عدي بن كعب، ومنهم بنو عدي رهط عمر بن الخطاب."}],
+["husays","kaab","هصيص","a"],
+["kilab","murra","كلاب","a",{l:"واسمه حكيم"}],
+["taym","murra","تيم","a",{x:"تيم بن مرة، ومنهم بنو تيم رهط أبي بكر وطلحة."}],
+["yaqaza","murra","يقظة","a"],
+["qusay","kilab","قصي","a",{l:"واسمه زيد",x:"جمع قريشًا بمكة بعد تفرقها، فسُمي مُجمِّعًا، وكانت إليه الحجابة والسقاية والرفادة والندوة واللواء."}],
+["zuhra","kilab","زهرة","a",{x:"زهرة بن كلاب، ومنهم بنو زهرة أخوال النبي ﷺ."}],
+["abdmanaf","qusay","عبد مناف","a",{l:"واسمه المغيرة"}],
+["abddar","qusay","عبد الدار","a"],
+["abduzza","qusay","عبد العزى","a"],
+["hashim","abdmanaf","هاشم","a",{l:"واسمه عمرو",x:"سُمي هاشمًا لأنه هشم الثريد لقومه في سنة مجدبة، وهو أول من سنّ رحلتي الشتاء والصيف."}],
+["muttalib","abdmanaf","المطلب","a"],
+["abdshams","abdmanaf","عبد شمس","a"],
+["nawfal","abdmanaf","نوفل","a"],
+["abdmuttalib","hashim","عبد المطلب","a",{l:"واسمه شيبة الحمد",x:"جد النبي ﷺ وكافله بعد أبيه، حفر بئر زمزم بعد أن اندثرت."}],
+["asadh","hashim","أسد","a"],
+["fatimaasad","asadh","فاطمة","f",{dn:"فاطمة بنت أسد",x:"أم علي بن أبي طالب وجعفر وعقيل، ربّت النبي ﷺ في بيت أبي طالب، أسلمت وهاجرت إلى المدينة."}],
+
+// ——— بنو عبد المطلب ———
+["abdullah","abdmuttalib","عبد الله","a",{x:"والد النبي ﷺ، توفي بالمدينة قبل مولده."}],
+["prophet","abdullah","محمد","P",{dn:"محمد رسول الله",k:"أبو القاسم",d:"11",x:"خاتم الأنبياء والمرسلين، وُلد بمكة عام الفيل، وبُعث على رأس الأربعين، وهاجر إلى المدينة، وتوفي بها سنة 11هـ وله ثلاث وستون سنة."}],
+["harith","abdmuttalib","الحارث","a",{x:"أكبر أولاد عبد المطلب، وبه كان يُكنى."}],
+["abutalib","abdmuttalib","عبد مناف","a",{dn:"أبو طالب",an:"أبو طالب",x:"عم النبي ﷺ وكافله بعد جده، وحاميه من أذى قريش حتى مات في عام الحزن."}],
+["zubayram","abdmuttalib","الزبير","a"],
+["hamza","abdmuttalib","حمزة","s",{k:"أبو عمارة",l:"أسد الله وأسد رسوله",d:"3",x:"عم النبي ﷺ وأخوه من الرضاعة، سيد الشهداء، شهد بدرًا واستشهد يوم أحد."}],
+["abbas","abdmuttalib","العباس","s",{k:"أبو الفضل",d:"32",x:"عم النبي ﷺ، كانت إليه السقاية، وحضر بيعة العقبة مع النبي ﷺ يستوثق له، واستسقى به عمر عام الرمادة."}],
+["abulahab","abdmuttalib","عبد العزى","a",{dn:"أبو لهب",an:"أبو لهب",x:"عم النبي ﷺ، نزلت فيه سورة المسد، ومات على الكفر بعد بدر."}],
+["safiyya","abdmuttalib","صفية","f",{dn:"صفية بنت عبد المطلب",d:"20",x:"عمة النبي ﷺ، وأم الزبير بن العوام، أسلمت وهاجرت، وكانت شجاعة ثابتة يوم الخندق."}],
+
+["qasim","prophet","القاسم","c",{tags:["bayt"],x:"أول أولاده ﷺ، من خديجة، مات صغيرًا بمكة، وبه كان يُكنى ﷺ."}],
+["zaynabp","prophet","زينب","f",{d:"8",tags:["bayt"],x:"أكبر بناته ﷺ، من خديجة، زوج ابن خالتها أبي العاص بن الربيع، هاجرت إلى المدينة."}],
+["ruqayya","prophet","رقية","f",{d:"2",tags:["bayt"],x:"من خديجة، زوج عثمان بن عفان، هاجرت معه الهجرتين، وتوفيت والمسلمون ببدر."}],
+["ummkp","prophet","أم كلثوم","f",{d:"9",tags:["bayt"],x:"من خديجة، تزوجها عثمان بعد وفاة أختها رقية، فسُمي ذا النورين."}],
+["fatima","prophet","فاطمة","f",{l:"الزهراء",k:"أم أبيها",d:"11",tags:["bayt"],x:"من خديجة، سيدة نساء أهل الجنة، زوج علي بن أبي طالب، وأم الحسن والحسين، توفيت بعد أبيها ﷺ بنحو ستة أشهر."}],
+["abdullahp","prophet","عبد الله","c",{tags:["bayt"],l:"الطيب الطاهر",x:"من خديجة، وُلد بمكة ومات صغيرًا."}],
+["ibrahim","prophet","إبراهيم","c",{d:"10",tags:["bayt"],x:"من مارية القبطية، وُلد بالمدينة ومات رضيعًا، وكسفت الشمس يوم موته."}],
+
+["talib","abutalib","طالب","a",{x:"أكبر أولاد أبي طالب، ولم يُعرف إسلامه."}],
+["aqil","abutalib","عقيل","s",{k:"أبو يزيد",x:"أسلم قبل الحديبية وقيل عام الفتح، وكان عالمًا بأنساب قريش وأيامها."}],
+["jafar","abutalib","جعفر","s",{k:"أبو عبد الله",l:"الطيّار، ذو الجناحين",d:"8",x:"من السابقين، أمير المهاجرين إلى الحبشة وخطيبهم بين يدي النجاشي، استشهد أميرًا يوم مؤتة."}],
+["ali","abutalib","علي","s",{k:"أبو الحسن",l:"أبو تراب",d:"40",tags:["ashara","bayt"],x:"رابع الخلفاء الراشدين، أول من أسلم من الصبيان، نشأ في حجر النبي ﷺ، وزوّجه ابنته فاطمة، وحمل الراية يوم خيبر."}],
+["ummhani","abutalib","فاختة","f",{dn:"أم هانئ",x:"بنت عم النبي ﷺ، أسلمت يوم الفتح، وأجارت رجلين من المشركين فقال النبي ﷺ: قد أجرنا من أجرتِ يا أم هانئ."}],
+
+["hasan","ali","الحسن","s",{k:"أبو محمد",d:"50",tags:["bayt"],x:"سبط رسول الله ﷺ وريحانته، سيد شباب أهل الجنة، أصلح الله به بين فئتين عظيمتين من المسلمين عام الجماعة."}],
+["husayn","ali","الحسين","s",{k:"أبو عبد الله",d:"61",tags:["bayt"],x:"سبط رسول الله ﷺ وريحانته، سيد شباب أهل الجنة، استشهد بكربلاء يوم عاشوراء."}],
+["zaynaba","ali","زينب","f",{tags:["bayt"],x:"بنت علي وفاطمة، وُلدت في حياة النبي ﷺ، وشهدت كربلاء مع أخيها الحسين."}],
+["ummka","ali","أم كلثوم","f",{tags:["bayt"],x:"بنت علي وفاطمة، وُلدت في حياة النبي ﷺ، وتزوجها عمر بن الخطاب."}],
+["abdullahj","jafar","عبد الله","s",{d:"80",x:"أول مولود للمسلمين في الحبشة، اشتهر بالجود حتى سُمي بحر الجود."}],
+
+["fadl","abbas","الفضل","s",{d:"18",x:"أكبر ولد العباس، أردفه النبي ﷺ خلفه في حجة الوداع، ومات بالشام."}],
+["ibnabbas","abbas","عبد الله","s",{k:"أبو العباس",l:"حبر الأمة وترجمان القرآن",d:"68",x:"دعا له النبي ﷺ: اللهم فقهه في الدين وعلمه التأويل. من المكثرين في رواية الحديث، ومات بالطائف."}],
+["ubaydullah","abbas","عبيد الله","s",{x:"اشتهر بالجود والكرم، وولّاه علي على اليمن."}],
+["qutham","abbas","قثم","s",{x:"كان يشبه النبي ﷺ، خرج غازيًا واستشهد بسمرقند."}],
+
+["abusufyanh","harith","المغيرة","s",{dn:"أبو سفيان بن الحارث",an:"أبو سفيان",x:"ابن عم النبي ﷺ وأخوه من الرضاعة، كان شاعرًا يهجو المسلمين، ثم أسلم عام الفتح وثبت مع النبي ﷺ يوم حنين."}],
+["rabiah","harith","ربيعة","s",{x:"ابن عم النبي ﷺ، أسلم يوم الفتح، وكان أسنّ من العباس."}],
+["nawfalh","harith","نوفل","s",{x:"أُسر يوم بدر، ثم أسلم وهاجر عام الخندق."}],
+["umama","hamza","أمامة","f",{dn:"أمامة بنت حمزة",x:"اختصم فيها علي وجعفر وزيد بن حارثة بعد عمرة القضاء، فقضى بها النبي ﷺ لجعفر لأن خالتها عنده، وقال: الخالة بمنزلة الأم."}],
+["utbal","abulahab","عتبة","s",{x:"أسلم يوم الفتح، وثبت مع النبي ﷺ يوم حنين."}],
+["muattib","abulahab","معتب","s",{x:"أسلم يوم الفتح مع أخيه عتبة، وشهد حنينًا."}],
+["durra","abulahab","درة","f",{x:"أسلمت وهاجرت، وروت عن النبي ﷺ."}],
+["dubaa","zubayram","ضباعة","f",{x:"بنت عم النبي ﷺ، زوج المقداد بن عمرو، وهي صاحبة حديث الاشتراط في الحج."}],
+
+// ——— بنو المطلب ونوفل ———
+["harithm","muttalib","الحارث","a"],
+["ubayda","harithm","عبيدة","s",{k:"أبو الحارث",d:"2",x:"من السابقين، بارز يوم بدر فقُطعت رجله، ومات في الطريق إلى المدينة شهيدًا."}],
+["adin","nawfal","عدي","a"],
+["mutim","adin","مطعم","a",{x:"أجار النبي ﷺ لما رجع من الطائف، ومات على الكفر قبل بدر."}],
+["jubayr","mutim","جبير","s",{x:"من حلماء قريش وعلمائها بالأنساب، أسلم بين الحديبية والفتح."}],
+
+// ——— بنو عبد شمس ———
+["umayya","abdshams","أمية","a"],
+["rabias","abdshams","ربيعة","a"],
+["abduzzas","abdshams","عبد العزى","a"],
+["harb","umayya","حرب","a"],
+["abulas","umayya","أبو العاص","a"],
+["abusufyan","harb","صخر","s",{dn:"أبو سفيان بن حرب",an:"أبو سفيان",x:"قائد قريش يوم أحد والخندق، أسلم ليلة فتح مكة، وشهد حنينًا والطائف."}],
+["muawiya","abusufyan","معاوية","s",{k:"أبو عبد الرحمن",d:"60",x:"من كتّاب النبي ﷺ، أسلم عام الفتح وقيل قبله، وتولى الشام ثم الخلافة."}],
+["yazids","abusufyan","يزيد","s",{l:"يزيد الخير",d:"18",x:"من أمراء الأجناد في فتوح الشام، ومات في طاعون عمواس."}],
+["ummhabiba","abusufyan","رملة","f",{dn:"أم حبيبة",d:"44",tags:["umm"],x:"أم المؤمنين، هاجرت إلى الحبشة، وعقد عليها النبي ﷺ وهي هناك، وأصدقها عنه النجاشي."}],
+["affan","abulas","عفان","a"],
+["hakam","abulas","الحكم","s",{x:"عم عثمان بن عفان، أسلم يوم الفتح، ووالد مروان بن الحكم."}],
+["uthman","affan","عثمان","s",{k:"أبو عبد الله",l:"ذو النورين",d:"35",tags:["ashara"],x:"ثالث الخلفاء الراشدين، تزوج رقية ثم أم كلثوم بنتي النبي ﷺ، وجهّز جيش العسرة، وجمع الناس على مصحف واحد."}],
+["utbas","rabias","عتبة","a",{x:"من سادة قريش، قُتل يوم بدر كافرًا."}],
+["abuhudhayfa","utbas","أبو حذيفة","s",{d:"12",x:"من السابقين، هاجر الهجرتين وشهد بدرًا وأبوه في صف المشركين، واستشهد يوم اليمامة."}],
+["hind","utbas","هند","f",{dn:"هند بنت عتبة",x:"زوج أبي سفيان وأم معاوية، أسلمت يوم الفتح."}],
+["rabi","abduzzas","الربيع","a"],
+["abulasr","rabi","لقيط","s",{dn:"أبو العاص بن الربيع",an:"أبو العاص",d:"12",x:"زوج زينب بنت رسول الله ﷺ وابن خالتها هالة، أسلم قبل الفتح، وأثنى عليه النبي ﷺ في مصاهرته."}],
+["umamaa","abulasr","أمامة","f",{dn:"أمامة بنت أبي العاص",x:"حفيدة النبي ﷺ من زينب، كان يحملها في صلاته، وتزوجها علي بعد فاطمة."}],
+
+// ——— بنو أسد بن عبد العزى ———
+["asadu","abduzza","أسد","a"],
+["khuwaylid","asadu","خويلد","a"],
+["khadija","khuwaylid","خديجة","f",{dn:"خديجة بنت خويلد",l:"الطاهرة",d:"3 ق.هـ",tags:["umm"],x:"أول أزواجه ﷺ وأول من آمن به، وأم أولاده إلا إبراهيم، بشّرها جبريل ببيت في الجنة، وتوفيت في عام الحزن قبل الهجرة."}],
+["awwam","khuwaylid","العوام","a",{x:"أخو خديجة، تزوج صفية بنت عبد المطلب عمة النبي ﷺ."}],
+["hizam","khuwaylid","حزام","a"],
+["zubayr","awwam","الزبير","s",{k:"أبو عبد الله",l:"حواريّ رسول الله ﷺ",d:"36",tags:["ashara"],x:"ابن صفية عمة النبي ﷺ، أسلم صغيرًا، وأول من سلّ سيفًا في سبيل الله، وقُتل بعد الجمل."}],
+["ibnzubayr","zubayr","عبد الله","s",{k:"أبو بكر",d:"73",x:"أول مولود للمهاجرين في المدينة، أمه أسماء بنت أبي بكر، بويع بالخلافة في الحجاز، وقُتل بمكة."}],
+["hakim","hizam","حكيم","s",{d:"54",x:"ابن أخي خديجة، وُلد في جوف الكعبة، أسلم يوم الفتح، وعاش ستين سنة في الجاهلية وستين في الإسلام."}],
+
+// ——— بنو عبد الدار ———
+["abdmanafd","abddar","عبد مناف","a"],
+["hashimd","abdmanafd","هاشم","a"],
+["umayr","hashimd","عمير","a"],
+["musab","umayr","مصعب","s",{l:"مصعب الخير",d:"3",x:"أول سفير في الإسلام، بعثه النبي ﷺ إلى المدينة يعلّم أهلها القرآن، واستشهد يوم أحد وهو يحمل اللواء."}],
+
+// ——— بنو زهرة ———
+["abdmanafz","zuhra","عبد مناف","a"],
+["harithz","zuhra","الحارث","a"],
+["wahb","abdmanafz","وهب","a",{x:"سيد بني زهرة، وجد النبي ﷺ لأمه."}],
+["amina","wahb","آمنة","af",{dn:"آمنة بنت وهب",x:"أم النبي ﷺ، توفيت بالأبواء بين مكة والمدينة وهو ابن ست سنين."}],
+["uhayb","abdmanafz","أهيب","a"],
+["abuwaqqas","uhayb","مالك","a",{dn:"أبو وقاص",an:"أبو وقاص"}],
+["saad","abuwaqqas","سعد","s",{k:"أبو إسحاق",d:"55",tags:["ashara"],x:"من السابقين، أول من رمى بسهم في سبيل الله، ومستجاب الدعوة، قائد القادسية وفاتح العراق، وخال النبي ﷺ من جهة أمه."}],
+["abdz","harithz","عبد","a"],
+["abdawf","abdz","عبد عوف","a"],
+["awf","abdawf","عوف","a"],
+["abdrahman","awf","عبد الرحمن","s",{k:"أبو محمد",d:"32",tags:["ashara"],x:"كان اسمه في الجاهلية عبد عمرو فسمّاه النبي ﷺ عبد الرحمن. من السابقين، ومن أغنياء الصحابة وأسخيائهم، وأحد الستة أهل الشورى."}],
+
+// ——— بنو تيم ———
+["saadt","taym","سعد","a"],
+["kaabt","saadt","كعب","a"],
+["amrt","kaabt","عمرو","a"],
+["amirt","amrt","عامر","a"],
+["abuquhafa","amirt","عثمان","s",{dn:"أبو قحافة",an:"أبو قحافة",d:"14",x:"والد أبي بكر، أسلم يوم الفتح، وعاش بعد ابنه."}],
+["abubakr","abuquhafa","عبد الله","s",{dn:"أبو بكر الصديق",an:"أبو بكر",l:"الصديق، العتيق",d:"13",tags:["ashara"],x:"أول الخلفاء الراشدين، صاحب رسول الله ﷺ في الغار، وأول من أسلم من الرجال، قاتل أهل الردة وبدأ جمع القرآن وفتوح الشام والعراق."}],
+["aisha","abubakr","عائشة","f",{dn:"عائشة بنت أبي بكر",k:"أم عبد الله",l:"الصدّيقة",d:"58",tags:["umm"],x:"أم المؤمنين، أحب الناس إلى النبي ﷺ، نزلت براءتها من السماء، ومن أكثر الصحابة رواية للحديث وأعلمهم بالفقه."}],
+["asma","abubakr","أسماء","f",{dn:"أسماء بنت أبي بكر",l:"ذات النطاقين",d:"73",x:"شقّت نطاقها لتحمل الطعام إلى النبي ﷺ وأبيها في الغار، أم عبد الله بن الزبير، وعاشت قرابة مئة سنة."}],
+["abdrahmanb","abubakr","عبد الرحمن","s",{d:"53",x:"أسلم في هدنة الحديبية، وشهد اليمامة وفتوح الشام."}],
+["abdullahb","abubakr","عبد الله","s",{d:"11",x:"كان يأتي النبي ﷺ وأباه بالأخبار وهما في الغار، وجُرح بالطائف ومات من جرحه."}],
+["muhammadb","abubakr","محمد","s",{d:"38",x:"وُلد في حجة الوداع، ونشأ في حجر علي بن أبي طالب بعد أن تزوج أمه أسماء بنت عميس."}],
+["uthmant","amrt","عثمان","a"],
+["ubaydullaht","uthmant","عبيد الله","a"],
+["talha","ubaydullaht","طلحة","s",{k:"أبو محمد",l:"طلحة الخير، طلحة الجود",d:"36",tags:["ashara"],x:"من السابقين، وقى النبي ﷺ بيده يوم أحد حتى شُلّت، وقُتل يوم الجمل."}],
+["muhammadt","talha","محمد","s",{l:"السجّاد",d:"36",x:"سمّاه النبي ﷺ محمدًا، واشتهر بكثرة العبادة، وقُتل يوم الجمل."}],
+
+// ——— بنو مخزوم ———
+["makhzum","yaqaza","مخزوم","a"],
+["umarm","makhzum","عمر","a"],
+["abdullahm","umarm","عبد الله","a"],
+["mughira","abdullahm","المغيرة","a"],
+["hilalm","abdullahm","هلال","a"],
+["abdasad","hilalm","عبد الأسد","a"],
+["abusalama","abdasad","عبد الله","s",{dn:"أبو سلمة",an:"أبو سلمة",d:"4",x:"ابن عمة النبي ﷺ برة وأخوه من الرضاعة، من السابقين، هاجر الهجرتين، ومات من جرح أصابه يوم أحد."}],
+["walid","mughira","الوليد","a",{x:"من سادة قريش وأغنيائها، مات على الكفر."}],
+["hisham","mughira","هشام","a"],
+["abuumayya","mughira","حذيفة","a",{dn:"أبو أمية",an:"أبو أمية",x:"من أجواد قريش، يُلقب زاد الراكب."}],
+["khalid","walid","خالد","s",{k:"أبو سليمان",l:"سيف الله المسلول",d:"21",x:"أسلم قبل الفتح، قاد المسلمين يوم مؤتة، وحارب أهل الردة، وكان قائدًا في فتوح العراق والشام ويوم اليرموك."}],
+["walidw","walid","الوليد","s",{x:"أسلم بعد أن أُسر يوم بدر، وكان النبي ﷺ يدعو له في القنوت."}],
+["abujahl","hisham","عمرو","a",{dn:"أبو جهل",an:"أبو جهل",x:"من أشد أعداء الإسلام، قُتل يوم بدر."}],
+["harithhm","hisham","الحارث","s",{d:"18",x:"أسلم يوم الفتح، وخرج إلى الشام مجاهدًا، ومات في طاعون عمواس."}],
+["ikrima","abujahl","عكرمة","s",{x:"فرّ يوم الفتح ثم رجع فأسلم وحسن إسلامه، واستشهد في فتوح الشام."}],
+["ummsalama","abuumayya","هند","f",{dn:"أم سلمة",d:"61",tags:["umm"],x:"أم المؤمنين، هاجرت الهجرتين، تزوجها النبي ﷺ بعد وفاة أبي سلمة، وأشارت عليه يوم الحديبية، وكانت آخر أمهات المؤمنين وفاة."}],
+
+// ——— بنو عدي ———
+["razah","adik","رزاح","a"],
+["qurt","razah","قرط","a"],
+["abdullaha","qurt","عبد الله","a"],
+["riyah","abdullaha","رياح","a"],
+["abduzzaa","riyah","عبد العزى","a"],
+["nufayl","abduzzaa","نفيل","a"],
+["khattab","nufayl","الخطاب","a"],
+["amrn","nufayl","عمرو","a"],
+["zaydn","amrn","زيد","a",{x:"كان على الحنيفية دين إبراهيم قبل البعثة، يرفض عبادة الأوثان، ومات قبل البعثة."}],
+["said","zaydn","سعيد","s",{k:"أبو الأعور",d:"51",tags:["ashara"],x:"من السابقين، زوج فاطمة بنت الخطاب أخت عمر، وكان إسلامهما سببًا في إسلام عمر."}],
+["umar","khattab","عمر","s",{k:"أبو حفص",l:"الفاروق",d:"23",tags:["ashara"],x:"ثاني الخلفاء الراشدين، أعزّ الله به الإسلام، فُتحت في عهده الشام والعراق ومصر وفارس، ودوّن الدواوين، واستشهد في محراب الصلاة."}],
+["zaydk","khattab","زيد","s",{d:"12",x:"أخو عمر، أسلم قبله، وشهد بدرًا، واستشهد يوم اليمامة حاملًا راية المسلمين."}],
+["fatimak","khattab","فاطمة","f",{dn:"فاطمة بنت الخطاب",x:"أخت عمر وزوج سعيد بن زيد، كان إسلامها سببًا في إسلام أخيها."}],
+["ibnumar","umar","عبد الله","s",{k:"أبو عبد الرحمن",d:"73",x:"أسلم صغيرًا مع أبيه، من المكثرين في رواية الحديث، واشتهر بشدة اتباعه للسنة."}],
+["hafsa","umar","حفصة","f",{dn:"حفصة بنت عمر",d:"45",tags:["umm"],x:"أم المؤمنين، حُفظت عندها الصحف التي جُمع فيها القرآن في عهد أبي بكر."}],
+["asim","umar","عاصم","s",{d:"70",x:"وُلد في حياة النبي ﷺ، وهو جد عمر بن عبد العزيز لأمه."}],
+
+// ——— بنو هصيص: سهم وجمح ———
+["amrh","husays","عمرو","a"],
+["sahm","amrh","سهم","a"],
+["jumah","amrh","جمح","a"],
+["saids","sahm","سعيد","a"],
+["hashims","saids","هاشم","a"],
+["wail","hashims","وائل","a"],
+["as","wail","العاص","a",{x:"من المستهزئين بالنبي ﷺ، مات على الكفر قبل الهجرة."}],
+["amribnas","as","عمرو","s",{k:"أبو عبد الله",d:"43",x:"من دهاة العرب، أسلم قبل الفتح، قاد غزوة ذات السلاسل، وفتح مصر وتولاها."}],
+["hishamas","as","هشام","s",{x:"من السابقين، هاجر إلى الحبشة، واستشهد في فتوح الشام."}],
+["abdullahamr","amribnas","عبد الله","s",{x:"من العبّاد، كان يكتب حديث النبي ﷺ بإذنه في صحيفة سمّاها الصادقة."}],
+["hudhafa","jumah","حذافة","a"],
+["wahbj","hudhafa","وهب","a"],
+["habib","wahbj","حبيب","a"],
+["khalaf","wahbj","خلف","a"],
+["mazun","habib","مظعون","a"],
+["uthmanm","mazun","عثمان","s",{k:"أبو السائب",d:"2",x:"من السابقين، أول من مات بالمدينة من المهاجرين، وأول من دُفن بالبقيع، وقبّله النبي ﷺ بعد موته."}],
+["umayyak","khalaf","أمية","a",{x:"كان يعذّب بلالًا في رمضاء مكة، وقُتل يوم بدر."}],
+["safwan","umayyak","صفوان","s",{x:"فرّ يوم الفتح، ثم شهد حنينًا مشركًا وأعار النبي ﷺ أدراعه، ثم أسلم."}],
+
+// ——— بنو عامر بن لؤي ———
+["hisl","amirl","حسل","a"],
+["malikh","hisl","مالك","a"],
+["nasr","malikh","نصر","a"],
+["abdwudd","nasr","عبد ود","a"],
+["abdshamsa","abdwudd","عبد شمس","a"],
+["qaysa","abdshamsa","قيس","a"],
+["zama","qaysa","زمعة","a"],
+["sawda","zama","سودة","f",{dn:"سودة بنت زمعة",tags:["umm"],x:"أم المؤمنين، أول من تزوج النبي ﷺ بعد خديجة، من السابقات المهاجرات إلى الحبشة، ووهبت يومها لعائشة."}],
+["amra","abdshamsa","عمرو","a"],
+["suhayl","amra","سهيل","s",{d:"18",x:"خطيب قريش، فاوض النبي ﷺ يوم الحديبية، أسلم يوم الفتح وحسن إسلامه، وخرج إلى الشام مجاهدًا ومات بها."}],
+
+// ——— بنو الحارث بن فهر ———
+["dabba","harithf","ضبة","a"],
+["uhaybf","dabba","أهيب","a"],
+["hilalf","uhaybf","هلال","a"],
+["jarrah","hilalf","الجراح","a"],
+["abdullahf","jarrah","عبد الله","a"],
+["abuubayda","abdullahf","عامر","s",{dn:"أبو عبيدة بن الجراح",an:"أبو عبيدة",l:"أمين هذه الأمة",d:"18",tags:["ashara"],x:"من السابقين، قال فيه النبي ﷺ: لكل أمة أمين، وأمين هذه الأمة أبو عبيدة. قاد فتوح الشام، وتوفي في طاعون عمواس."}],
+
+// ——— هذيل، وأسد بن خزيمة، وكنانة، وقيس، وربيعة ———
+["masud","hudhayl","مسعود","a",{gap:1}],
+["ibnmasud","masud","عبد الله","s",{k:"أبو عبد الرحمن",d:"32",x:"من السابقين، أول من جهر بالقرآن بمكة، وصاحب سواك النبي ﷺ ونعليه، ومن أعلم الصحابة بكتاب الله."}],
+["jahsh","asadkh","جحش","a",{gap:1,x:"حليف بني عبد شمس، تزوج أميمة بنت عبد المطلب عمة النبي ﷺ."}],
+["abdullahjh","jahsh","عبد الله","s",{d:"3",x:"ابن عمة النبي ﷺ أميمة، أمير سرية نخلة، واستشهد يوم أحد."}],
+["zaynabjh","jahsh","زينب","f",{dn:"زينب بنت جحش",d:"20",tags:["umm"],x:"أم المؤمنين، ابنة عمة النبي ﷺ، زوّجها الله إياه من فوق سبع سماوات، وكانت أول أزواجه لحوقًا به، واشتهرت بالصدقة."}],
+["bakr","abdmanat","بكر","a"],
+["damra","bakr","ضمرة","a"],
+["mulayl","damra","مليل","a"],
+["ghifar","mulayl","غفار","a"],
+["junada","ghifar","جنادة","a",{gap:1}],
+["abudharr","junada","جندب","s",{dn:"أبو ذر الغفاري",an:"أبو ذر",d:"32",x:"من السابقين، جهر بإسلامه في المسجد الحرام، واشتهر بالزهد والصدق، ومات بالربذة."}],
+["hilala","qays","هلال","a",{gap:1,x:"هلال بن عامر بن صعصعة، من هوازن من قيس عيلان."}],
+["harithhz","hilala","الحارث","a",{gap:1,x:"الحارث بن حزن الهلالي."}],
+["maymuna","harithhz","ميمونة","f",{dn:"ميمونة بنت الحارث",d:"51",tags:["umm"],x:"أم المؤمنين، آخر من تزوج النبي ﷺ من أزواجه، تزوجها في عمرة القضاء بسرف، ودُفنت في الموضع نفسه، وهي خالة ابن عباس وخالد بن الوليد."}],
+["lubaba","harithhz","لبابة","f",{dn:"أم الفضل لبابة",k:"أم الفضل",x:"زوج العباس بن عبد المطلب وأم أولاده، قيل إنها أول امرأة أسلمت بعد خديجة."}],
+["khuzaymah","hilala","خزيمة","a",{gap:1}],
+["zaynabkz","khuzaymah","زينب","f",{dn:"زينب بنت خزيمة",l:"أم المساكين",d:"4",tags:["umm"],x:"أم المؤمنين، لُقبت أم المساكين لكثرة إطعامها لهم، وتوفيت في حياة النبي ﷺ بعد زواجه بها بأشهر."}],
+["namir","rabia","النمر","a",{gap:1,x:"النمر بن قاسط من ربيعة."}],
+["sinan","namir","سنان","a",{gap:1}],
+["suhayb","sinan","صهيب","s",{k:"أبو يحيى",l:"الرومي",d:"38",x:"عربي من النمر بن قاسط، سباه الروم صغيرًا فنشأ فيهم، من السابقين المستضعفين، ترك ماله لقريش ليهاجر فنزل فيه: ومن الناس من يشري نفسه ابتغاء مرضاة الله."}],
+
+// ——— قحطان ———
+["qahtan",null,"قحطان","a",{x:"جد العرب القحطانية (اليمانية)، ومنهم الأزد، ومن الأزد الأوس والخزرج: الأنصار."}],
+["azd","qahtan","الأزد","a",{gap:1}],
+["haritha","azd","حارثة","a",{gap:1,x:"حارثة بن ثعلبة، وأم ولديه الأوس والخزرج قيلة، فيقال للأنصار: بنو قيلة."}],
+["aws","haritha","الأوس","a",{x:"إحدى قبيلتي الأنصار."}],
+["khazraj","haritha","الخزرج","a",{x:"إحدى قبيلتي الأنصار، وهي أكثرهما عددًا."}],
+["abdashhal","aws","عبد الأشهل","a",{gap:1}],
+["zayda","abdashhal","زيد","a"],
+["imru","zayda","امرؤ القيس","a"],
+["numan","imru","النعمان","a"],
+["muadhn","numan","معاذ","a"],
+["saadmuadh","muadhn","سعد","s",{k:"أبو عمرو",d:"5",x:"سيد الأوس، أسلم على يد مصعب بن عمير فأسلم بنو عبد الأشهل كلهم، حكم في بني قريظة، واهتز لموته عرش الرحمن."}],
+["rafi","imru","رافع","a"],
+["atik","rafi","عتيك","a"],
+["simak","atik","سماك","a"],
+["hudayr","simak","حضير","a",{l:"حضير الكتائب",x:"سيد الأوس في الجاهلية، قُتل يوم بعاث."}],
+["usayd","hudayr","أسيد","s",{k:"أبو يحيى",d:"20",x:"من النقباء ليلة العقبة، كان حسن الصوت بالقرآن، ونزلت الملائكة لقراءته."}],
+["najjar","khazraj","النجار","a",{gap:1,l:"واسمه تيم الله",x:"بنو النجار أخوال عبد المطلب، ونزل النبي ﷺ فيهم حين قدم المدينة."}],
+["sulma","khazraj","سلمة","a",{gap:1,x:"بنو سلمة من الخزرج، ومنهم جابر بن عبد الله."}],
+["saida","khazraj","ساعدة","a",{gap:1,x:"بنو ساعدة من الخزرج، وفي سقيفتهم بويع أبو بكر."}],
+["jabal","khazraj","جبل","a",{gap:1,x:"من بني أُدَيّ بن سعد، إخوة بني سلمة."}],
+["samit","khazraj","الصامت","a",{gap:1,x:"من بني عوف بن الخزرج (القواقلة)."}],
+["malikn","najjar","مالك","a"],
+["adinj","najjar","عدي","a"],
+["ghanm","malikn","غنم","a"],
+["abdawfn","ghanm","عبد عوف","a"],
+["thalaba","abdawfn","ثعلبة","a"],
+["kulayb","thalaba","كليب","a"],
+["zaydkb","kulayb","زيد","a"],
+["abuayyub","zaydkb","خالد","s",{dn:"أبو أيوب الأنصاري",an:"أبو أيوب",d:"52",x:"نزل النبي ﷺ في داره حين قدم المدينة حتى بُني المسجد، وخرج غازيًا وهو شيخ فمات عند أسوار القسطنطينية."}],
+["amrn2","abdawfn","عمرو","a"],
+["lawdhan","amrn2","لوذان","a"],
+["zaydl","lawdhan","زيد","a"],
+["dahhak","zaydl","الضحاك","a"],
+["thabit","dahhak","ثابت","a"],
+["zaydthabit","thabit","زيد","s",{k:"أبو سعيد",d:"45",x:"كاتب الوحي، تعلّم لغة يهود بأمر النبي ﷺ، وتولى جمع القرآن في عهد أبي بكر ونسخ المصاحف في عهد عثمان."}],
+["amrn3","malikn","عمرو","a"],
+["muawiyan","amrn3","معاوية","a"],
+["zaydn3","muawiyan","زيد","a"],
+["ubayd","zaydn3","عبيد","a"],
+["qaysn","ubayd","قيس","a"],
+["kaabn","qaysn","كعب","a"],
+["ubayy","kaabn","أُبي","s",{k:"أبو المنذر",l:"سيد القراء",x:"من كتّاب الوحي، قال فيه النبي ﷺ: وأقرؤهم لكتاب الله أبي بن كعب."}],
+["ghanma","adinj","غنم","a"],
+["amirn","ghanma","عامر","a"],
+["jundab","amirn","جندب","a"],
+["haram","jundab","حرام","a"],
+["zaydh","haram","زيد","a"],
+["damdam","zaydh","ضمضم","a"],
+["nadrn","damdam","النضر","a"],
+["malika","nadrn","مالك","a"],
+["anas","malika","أنس","s",{k:"أبو حمزة",d:"93",x:"خادم رسول الله ﷺ عشر سنين، دعا له بكثرة المال والولد وطول العمر، ومن المكثرين في رواية الحديث، ومن آخر الصحابة موتًا، مات بالبصرة."}],
+["amrharam","sulma","عمرو","a",{gap:1,x:"عمرو بن حرام."}],
+["abdullahs","amrharam","عبد الله","s",{d:"3",x:"من النقباء ليلة العقبة، استشهد يوم أحد، وأخبر النبي ﷺ أن الله كلّمه كفاحًا."}],
+["jabir","abdullahs","جابر","s",{k:"أبو عبد الله",d:"78",x:"شهد العقبة صغيرًا مع أبيه، من المكثرين في رواية الحديث."}],
+["dulaym","saida","دليم","a",{gap:1}],
+["ubada","dulaym","عبادة","a"],
+["saadubada","ubada","سعد","s",{k:"أبو ثابت",d:"15",x:"سيد الخزرج، من النقباء ليلة العقبة، اشتهر بالجود، ومات بأرض الشام."}],
+["qayss","saadubada","قيس","s",{d:"60",x:"من دهاة العرب وأجوادهم، كان بين يدي النبي ﷺ بمنزلة صاحب الشرطة من الأمير."}],
+["muadhj","jabal","معاذ","s",{k:"أبو عبد الرحمن",d:"18",x:"قال فيه النبي ﷺ: أعلم أمتي بالحلال والحرام معاذ بن جبل. بعثه إلى اليمن معلّمًا وقاضيًا، وتوفي في طاعون عمواس."}],
+["ubadasamit","samit","عبادة","s",{k:"أبو الوليد",d:"34",x:"من النقباء ليلة العقبة، شهد بدرًا، وبعثه عمر إلى الشام معلّمًا، وكان أول قاضٍ على فلسطين."}],
+["daws","azd","دوس","a",{gap:1,x:"دوس من الأزد، وكان سيدهم الطفيل بن عمرو الدوسي."}],
+["abuhurayra","daws","عبد الرحمن بن صخر","s",{gap:1,dn:"أبو هريرة",d:"57",x:"اختُلف في اسمه على أقوال كثيرة، أشهرها عبد الرحمن بن صخر. أسلم عام خيبر، ولازم النبي ﷺ، وهو أكثر الصحابة رواية للحديث."}],
+["madhhij","qahtan","مذحج","a",{gap:1}],
+["ans","madhhij","عنس","a",{gap:1}],
+["yasir","ans","ياسر","s",{x:"قدم مكة من اليمن فحالف بني مخزوم، من المستضعفين، وعُذّب هو وزوجه سمية حتى ماتا، فقال النبي ﷺ: صبرًا آل ياسر فإن موعدكم الجنة."}],
+["ammar","yasir","عمار","s",{k:"أبو اليقظان",d:"37",x:"أمه سمية أول شهيدة في الإسلام، من السابقين المعذبين، قال فيه النبي ﷺ: تقتلك الفئة الباغية، فقُتل بصفين."}],
+
+// ——— أصول أخرى ———
+["other",null,"أصول أخرى","g",{x:"صحابة من قبائل اختلف النسابون في نسبها، أو من غير العرب."}],
+["kalb","other","كلب","a",{x:"كلب بن وبرة من قضاعة، واختُلف في نسب قضاعة: إلى عدنان أو إلى قحطان."}],
+["harithak","kalb","حارثة","a",{gap:1}],
+["zaydharitha","harithak","زيد","s",{k:"أبو أسامة",l:"حِبّ رسول الله ﷺ",d:"8",x:"سُبي صغيرًا فوهبته خديجة للنبي ﷺ فتبنّاه قبل تحريم التبني، أول من أسلم من الموالي، والصحابي الوحيد المذكور باسمه في القرآن، استشهد أميرًا يوم مؤتة."}],
+["usama","zaydharitha","أسامة","s",{l:"الحِبّ ابن الحِبّ",d:"54",x:"أمه أم أيمن حاضنة النبي ﷺ، أمّره النبي ﷺ وهو شاب على جيش فيه كبار المهاجرين والأنصار."}],
+["khuzaa","other","خزاعة","g",{x:"قبيلة اختُلف في نسبها، ومنها بنو المصطلق."}],
+["harithd","khuzaa","الحارث","a",{x:"الحارث بن أبي ضرار، سيد بني المصطلق."}],
+["juwayriya","harithd","جويرية","f",{dn:"جويرية بنت الحارث",tags:["umm"],x:"أم المؤمنين، كانت من سبي بني المصطلق، فلما تزوجها النبي ﷺ أعتق المسلمون من بأيديهم من قومها، فكانت أعظم امرأة بركة على قومها."}],
+["nadir","other","بنو النضير","g",{x:"من يهود المدينة، من ذرية هارون بن عمران عليه السلام."}],
+["huyayy","nadir","حيي","a",{x:"حيي بن أخطب، سيد بني النضير، قُتل يوم قريظة."}],
+["safiyyah","huyayy","صفية","f",{dn:"صفية بنت حيي",d:"50",tags:["umm"],x:"أم المؤمنين، من نسل هارون بن عمران عليه السلام، أعتقها النبي ﷺ بعد خيبر وجعل عتقها صداقها."}],
+["habasha","other","الحبشة","g"],
+["rabah","habasha","رباح","a"],
+["bilal","rabah","بلال","s",{k:"أبو عبد الله",d:"20",x:"مؤذن رسول الله ﷺ، من السابقين المعذبين في الله، كان يقول تحت التعذيب: أحد أحد، فاشتراه أبو بكر وأعتقه، ومات بالشام."}],
+["furs","other","فارس","g"],
+["salman","furs","سلمان","s",{dn:"سلمان الفارسي",k:"أبو عبد الله",x:"خرج من فارس يطلب الدين الحق حتى وصل المدينة، قال فيه النبي ﷺ: سلمان منا أهل البيت، وأشار بحفر الخندق، وتولى المدائن."}],
+["qibt","other","القبط","g",{x:"أهل مصر."}],
+["mariya","qibt","مارية","f",{dn:"مارية القبطية",x:"أهداها المقوقس عظيم القبط إلى النبي ﷺ، وهي أم ابنه إبراهيم."}],
+];
+
+/* ——— index ——— */
+const byId = {}, roots = [];
+for (const [id,p,n,t,o] of D){ const nd = byId[id] = Object.assign({id,p,n,t,kids:[],tags:[]}, o||{}); nd.bio = nd.x || ""; delete nd.x; }
+for (const [id,p] of D){ if(p) byId[p].kids.push(id); else roots.push(id); }
+
+const CLANS = [
+  ["hashim","بنو هاشم","hashim"],
+  ["shams","بنو عبد شمس (أمية)","abdshams"],
+  ["mutt","بنو المطلب ونوفل وعبد الدار","muttalib"],
+  ["asad","بنو أسد بن عبد العزى","asadu"],
+  ["zuhra","بنو زهرة","zuhra"],
+  ["taym","بنو تيم","taym"],
+  ["makh","بنو مخزوم","makhzum"],
+  ["adi","بنو عدي","adik"],
+  ["qur","بطون قريش الأخرى","husays"],
+  ["adn","قبائل عدنانية أخرى","hudhayl"],
+  ["aws","الأوس (الأنصار)","aws"],
+  ["khaz","الخزرج (الأنصار)","khazraj"],
+  ["qah","قبائل قحطانية أخرى","qahtan"],
+  ["oth","أصول أخرى","other"],
+  ["root","الأجداد المشتركون","adnan"],
+];
+const CLAN_NAME = Object.fromEntries(CLANS.map(c=>[c[0],c[1]]));
+const BR = {hashim:"hashim",abdshams:"shams",muttalib:"mutt",nawfal:"mutt",abddar:"mutt",abduzza:"asad",zuhra:"zuhra",taym:"taym",
+  yaqaza:"makh",adik:"adi",husays:"qur",amirl:"qur",harithf:"qur",hudhayl:"adn",asadkh:"adn",abdmanat:"adn",qays:"adn",rabia:"adn",
+  qahtan:"qah",aws:"aws",khazraj:"khaz",other:"oth"};
+for(const nd of Object.values(byId)){
+  let c = nd, b = null;
+  while(c){ if(BR[c.id]){ b = BR[c.id]; break; } c = c.p ? byId[c.p] : null; }
+  nd.clan = b || "root";
+}
+
+const AR = "٠١٢٣٤٥٦٧٨٩";
+const toAr = s => String(s).replace(/\d/g, d => AR[d]);
+const isFem = nd => nd.t==="f" || nd.t==="af";
+const isComp = nd => nd.t==="s" || nd.t==="f";
+const disp = nd => (nd.dn || nd.n) + (nd.t==="P" ? " ﷺ" : "");
+const gen = s => s.replace(/^أبو /,"أبي ");
+const yrTxt = d => "ت " + toAr(d) + (d.includes("ق") ? "" : "هـ");
+const norm = s => (s||"").replace(/[ً-ْٰـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim();
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function ancestors(id){ const a=[]; let c=byId[id]; while(c.p){ c=byId[c.p]; a.push(c); } return a; }
+function nasab(nd){
+  let s = nd.n, cur = nd;
+  while(cur.p){
+    const par = byId[cur.p]; if(par.t==="g") break;
+    const pn = par.an ? gen(par.an) + " " + par.n : par.n;
+    s += cur.gap ? " … " + pn : (isFem(cur) ? " بنت " : " بن ") + pn;
+    cur = par;
+  }
+  return s;
+}
+function shortNasab(nd){
+  const p = nd.p && byId[nd.p];
+  if(!p || p.t==="g") return p ? p.n : "";
+  return (isFem(nd)?"بنت ":"بن ") + (p.an ? gen(p.an) : p.n);
+}
+function honor(nd){ return nd.t==="P" ? "ﷺ" : nd.t==="s" ? "رضي الله عنه" : nd.t==="f" ? "رضي الله عنها" : ""; }
+function subLine(nd){
+  const parts = [];
+  if(nd.t!=="a" && nd.t!=="af" && nd.t!=="g"){ const l = nd.l || nd.k; if(l) parts.push(l.split("،")[0]); }
+  if(nd.d) parts.push(yrTxt(nd.d));
+  if(!parts.length && (nd.t==="a"||nd.t==="af") && nd.p && byId[nd.p].t!=="g") parts.push(shortNasab(nd));
+  return parts.join(" · ");
+}
+const TYPE = {a:"من الآباء والأجداد", af:"من الأمهات", s:"صحابي", f:"صحابية", P:"رسول الله", c:"من أولاد النبي ﷺ، مات صغيرًا", g:"أصل وقبيلة"};
+const BADGES = [["ashara","★","من العشرة المبشرين بالجنة","b-ashara"],["umm","◆","من أمهات المؤمنين","b-umm"],["bayt","✦","من آل بيت النبي ﷺ","b-bayt"]];
+
+/* ——— state ——— */
+const collapsed = new Set();
+let selected = null, focus = null;
+const view = {s:.9, tx:0, ty:20};
+
+/* ——— layout (top-down, first child on the right) ——— */
+const W=140, H=50, HG=16, VG=34, LV=H+VG, IND=40, RG=80;
+const vkids = n => collapsed.has(n.id) ? [] : n.kids.map(k=>byId[k]);
+/* contour = per relative level [left,right] around the node's centre */
+function packRow(items, gap){
+  let acc = null; const offs = [];
+  for(const c of items){
+    if(!acc){ offs.push(0); acc = c.map(a=>a.slice()); continue; }
+    let sh = -Infinity;
+    for(let i=0;i<Math.min(acc.length,c.length);i++) sh = Math.max(sh, acc[i][1] + gap - c[i][0]);
+    offs.push(sh);
+    c.forEach((a,i)=>{ const L=a[0]+sh, R=a[1]+sh; if(i<acc.length){ acc[i][0]=Math.min(acc[i][0],L); acc[i][1]=Math.max(acc[i][1],R); } else acc.push([L,R]); });
+  }
+  return {acc, offs};
+}
+function build(n){
+  const ks = vkids(n);
+  if(!ks.length){ n._m="leaf"; return [[-W/2,W/2]]; }
+  if(ks.length>=2 && ks.every(k=>!vkids(k).length)){
+    n._m="stack"; const c=[[-W/2,W/2]];
+    ks.forEach(k=>{ k._off=-IND/2; k._m="leaf"; c.push([-IND/2-W/2, W/2]); });
+    return c;
+  }
+  n._m="row";
+  const order = [...ks].reverse();               // first child on the right
+  const {acc, offs} = packRow(order.map(build), HG);
+  const mid = (offs[0] + offs[offs.length-1])/2;
+  order.forEach((k,i)=>k._off = offs[i]-mid);
+  return [[-W/2,W/2], ...acc.map(a=>[a[0]-mid,a[1]-mid])];
+}
+function assign(n, cx, depth, out){
+  n.x = cx; n.y = depth*LV; out.push(n);
+  const ks = vkids(n);
+  if(n._m==="stack"){ ks.forEach((k,i)=>{ k.x = cx + k._off; k.y = (depth+1+i)*LV; out.push(k); }); return; }
+  ks.forEach(k=>assign(k, cx + k._off, depth+1, out));
+}
+let laid = [], bounds = {w:0,h:0};
+function layout(){
+  const rs = (focus ? [focus] : roots).map(id=>byId[id]).reverse();
+  const {offs} = packRow(rs.map(build), RG);
+  laid = []; rs.forEach((r,i)=>assign(r, offs[i], 0, laid));
+  const minX = Math.min(...laid.map(n=>n.x)) - W/2;
+  laid.forEach(n=>{ n.x -= minX; });
+  bounds = {w: Math.max(...laid.map(n=>n.x)) + W/2, h: Math.max(...laid.map(n=>n.y)) + H + 14};
+}
+function linkPaths(){
+  const out = [];
+  for(const n of laid){
+    const ks = vkids(n); if(!ks.length) continue;
+    if(n._m==="stack"){
+      const tx = n.x + W/2 - 8;
+      const last = ks[ks.length-1];
+      out.push({d:`M${tx} ${n.y+H} V${last.y+H/2}`, c:ks[0].clan, gap:false});
+      ks.forEach(k=>out.push({d:`M${tx} ${k.y+H/2} H${k.x+W/2}`, c:k.clan, gap:!!k.gap}));
+    } else {
+      const my = n.y + H + VG/2;
+      ks.forEach(k=>{
+        if(ks.length===1) out.push({d:`M${n.x} ${n.y+H} V${k.y}`, c:k.clan, gap:!!k.gap});
+        else out.push({d:`M${n.x} ${n.y+H} V${my} H${k.x} V${k.y}`, c:k.clan, gap:!!k.gap});
+      });
+    }
+  }
+  return out;
+}
+function countDesc(n){ return n.kids.reduce((a,k)=>a+1+countDesc(byId[k]),0); }
+
+/* ——— draw on screen ——— */
+const vp = document.getElementById("vp"), stage = document.getElementById("stage");
+const svg = document.getElementById("links"), nodesEl = document.getElementById("nodes");
+const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+function nodeClass(n){
+  let c = "node";
+  if(n.t==="P") c+=" prophet"; else if(n.t==="c") c+=" young"; else if(n.t==="g") c+=" grp"; else if(n.t==="a"||n.t==="af") c+=" anc";
+  if(isFem(n)) c+=" fem";
+  if(n.id===selected) c+=" sel";
+  return c;
+}
+function draw(){
+  layout();
+  svg.setAttribute("width", bounds.w); svg.setAttribute("height", bounds.h);
+  svg.innerHTML = linkPaths().map(p=>`<path class="link${p.gap?" gap":""}" d="${p.d}" stroke="var(--c-${p.c})" stroke-opacity="${p.c==="root"?.7:.85}"/>`).join("");
+  const frag = document.createDocumentFragment();
+  for(const n of laid){
+    const b = el("div", nodeClass(n)); b.dataset.id = n.id;
+    b.style.left = (n.x - W/2) + "px"; b.style.top = n.y + "px"; b.style.setProperty("--c", `var(--c-${n.clan})`);
+    b.setAttribute("role","button"); b.tabIndex = 0;
+    const name = disp(n);
+    b.append(el("span", "n" + (name.length>15 ? " sm" : ""), name));
+    const sl = subLine(n); if(sl) b.append(el("span","s",sl));
+    b.title = name + (sl ? " — " + sl : "");
+    const bd = BADGES.filter(x=>n.tags.includes(x[0]));
+    if(bd.length){ const w = el("div","bd"); bd.forEach(x=>{ const s = el("span", x[3], x[1]); s.title = x[2]; w.append(s); }); b.append(w); }
+    if(n.kids.length){
+      const open = !collapsed.has(n.id);
+      const t = el("button","tg", open ? "−" : "+" + toAr(countDesc(n)));
+      t.type="button"; t.title = open ? "طيّ الفروع" : "عرض الفروع"; t.setAttribute("aria-expanded", open);
+      t.addEventListener("click", e=>{ e.stopPropagation(); if(moved) return; open ? collapsed.add(n.id) : collapsed.delete(n.id); draw(); });
+      b.append(t);
+    }
+    b.addEventListener("click", ()=>{ if(!moved) select(n.id, false); });
+    b.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(n.id,false); } });
+    frag.append(b);
+  }
+  nodesEl.replaceChildren(frag);
+  stage.style.width = bounds.w+"px"; stage.style.height = bounds.h+"px";
+  renderCrumbs(); apply();
+}
+function apply(){ stage.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`; }
+
+/* ——— pan & zoom ——— */
+let moved = false; const ptrs = new Map(); let last = null, pinch = null;
+function zoomAt(px, py, f){
+  const s2 = Math.min(2.5, Math.max(.12, view.s*f));
+  view.tx = px - (px - view.tx)*(s2/view.s); view.ty = py - (py - view.ty)*(s2/view.s); view.s = s2; apply();
+}
+vp.addEventListener("pointerdown", e=>{
+  if(e.target.closest(".card,.zoom")) return;
+  ptrs.set(e.pointerId, {x:e.clientX,y:e.clientY}); moved = false;
+  if(ptrs.size===1) last = {x:e.clientX,y:e.clientY};
+  if(ptrs.size===2){ const [a,b] = [...ptrs.values()]; pinch = {d:Math.hypot(a.x-b.x,a.y-b.y)}; }
+});
+window.addEventListener("pointermove", e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, {x:e.clientX,y:e.clientY});
+  const r = vp.getBoundingClientRect();
+  if(ptrs.size===2 && pinch){
+    const [a,b] = [...ptrs.values()]; const d = Math.hypot(a.x-b.x,a.y-b.y);
+    zoomAt((a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top, d/pinch.d); pinch.d = d; moved = true; return;
+  }
+  const dx = e.clientX-last.x, dy = e.clientY-last.y;
+  if(!moved && Math.hypot(dx,dy) < 5) return;
+  if(!moved){ moved = true; vp.classList.add("drag"); }
+  view.tx += dx; view.ty += dy; last = {x:e.clientX,y:e.clientY}; apply();
+});
+const endPtr = e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=null;
+  if(ptrs.size===1) last = {...ptrs.values().next().value};
+  if(!ptrs.size){ vp.classList.remove("drag"); setTimeout(()=>{ moved=false; }, 0); } };
+window.addEventListener("pointerup", endPtr); window.addEventListener("pointercancel", endPtr);
+vp.addEventListener("wheel", e=>{
+  if(e.target.closest(".card")) return;
+  e.preventDefault(); const r = vp.getBoundingClientRect();
+  zoomAt(e.clientX-r.left, e.clientY-r.top, Math.exp(-e.deltaY*0.0015));
+},{passive:false});
+const vpSize = () => ({w:vp.clientWidth, h:vp.clientHeight});
+const cardW = () => (!card.hidden && matchMedia("(min-width:900px)").matches) ? 354 : 0;
+function fit(){
+  const {w,h} = vpSize();
+  view.s = Math.min((w-40)/bounds.w, (h-40)/bounds.h, 1.2);
+  view.tx = (w - bounds.w*view.s)/2; view.ty = Math.max(20,(h - bounds.h*view.s)/2); apply();
+}
+function home(){
+  const {w} = vpSize(); const top = byId[focus || roots[0]];
+  view.s = .9; view.tx = w/2 - top.x*view.s; view.ty = 24; apply();
+}
+function centerOn(n){
+  const {w,h} = vpSize(); const cw = cardW();
+  if(view.s < .7) view.s = .9;
+  view.tx = cw + (w-cw)/2 - n.x*view.s; view.ty = h/2 - (n.y+H/2)*view.s; apply();
+}
+document.getElementById("zin").onclick = ()=>{ const {w,h}=vpSize(); zoomAt(w/2,h/2,1.25); };
+document.getElementById("zout").onclick = ()=>{ const {w,h}=vpSize(); zoomAt(w/2,h/2,.8); };
+document.getElementById("zfit").onclick = fit;
+document.getElementById("zhome").onclick = home;
+
+/* ——— card ——— */
+const card = document.getElementById("card");
+function lnkBtn(nd){ const b = el("button","lnk", disp(nd)); b.type="button"; b.style.setProperty("--c",`var(--c-${nd.clan})`); b.onclick = () => select(nd.id, true); return b; }
+function renderCard(){
+  card.replaceChildren();
+  if(!selected){ card.hidden = true; return; }
+  card.hidden = false;
+  const nd = byId[selected];
+  card.style.setProperty("--c", `var(--c-${nd.clan})`);
+  const close = el("button","close","إغلاق ✕"); close.type="button";
+  close.onclick = () => { selected = null; draw(); renderCard(); }; card.append(close);
+  const top = el("div","c-top"); const sw = el("span","sw"); top.append(sw, el("span",null, TYPE[nd.t] + " · " + CLAN_NAME[nd.clan])); card.append(top);
+  card.append(el("h2","c-name", disp(nd)));
+  if(honor(nd) && nd.t!=="P") card.append(el("div","c-hon", honor(nd)));
+  const bs = el("div","badges");
+  BADGES.filter(x=>nd.tags.includes(x[0])).forEach(x=>{ const b = el("span","badge"); b.append(el("span",x[3],x[1]), document.createTextNode(x[2])); bs.append(b); });
+  if(bs.childNodes.length) card.append(bs);
+  const dl = el("dl","facts");
+  const add = (k,v) => { dl.append(el("dt",null,k)); dl.append(el("dd",null,v)); };
+  if(nd.k) add("الكنية", nd.k);
+  if(nd.l) add("اللقب", nd.l);
+  if(nd.d) add("الوفاة", "سنة " + toAr(nd.d) + (nd.d.includes("ق") ? "" : "هـ"));
+  if(dl.childNodes.length) card.append(dl);
+  if(nd.t!=="g"){ const ns = el("p","nasab"); ns.append(el("span","lbl","النسب"), document.createTextNode(nasab(nd))); card.append(ns); }
+  if(nd.bio) card.append(el("p","note", nd.bio));
+  if(window.bkTreeHook) window.bkTreeHook(nd, card);
+  if(nd.p){
+    const par = byId[nd.p];
+    const lk = el("div","links"); lk.append(el("span","h", par.t==="g" ? "الأصل" : (isFem(nd)?"أبوها":"أبوه")), lnkBtn(par)); card.append(lk);
+  }
+  if(nd.kids.length){
+    const lk = el("div","links"); lk.append(el("span","h", nd.t==="g" ? "من هذا الأصل" : "الأبناء والبنات في الشجرة"));
+    nd.kids.forEach(k => lk.append(lnkBtn(byId[k]))); card.append(lk);
+  }
+  if(nd.kids.length && focus!==nd.id){
+    const fb = el("button","focusbtn","عرض فروعه فقط"); fb.type="button";
+    fb.onclick = () => { focus = nd.id; collapsed.clear(); draw(); home(); };
+    card.append(fb);
+  }
+  card.scrollTop = 0;
+}
+function select(id, reveal){
+  selected = id;
+  if(reveal){
+    if(focus && focus!==id && !ancestors(id).some(a=>a.id===focus)) focus = null;
+    ancestors(id).forEach(a => collapsed.delete(a.id));
+  }
+  draw(); renderCard();
+  if(reveal){
+    centerOn(byId[id]);
+    const r = nodesEl.querySelector(`[data-id="${id}"]`);
+    if(r){ r.classList.add("flash"); setTimeout(()=>r.classList.remove("flash"),1900); }
+  }
+}
+function renderCrumbs(){
+  const cr = document.getElementById("crumbs");
+  if(!focus){ cr.hidden = true; return; }
+  cr.hidden = false; cr.replaceChildren();
+  const all = el("button",null,"الشجرة كاملة"); all.style.fontFamily="var(--f-ui)"; all.style.fontSize=".86rem";
+  all.onclick = () => { focus=null; draw(); home(); }; cr.append(all);
+  ancestors(focus).reverse().forEach(a => { cr.append(el("span",null,"‹")); const b = el("button",null,disp(a)); b.onclick = () => { focus=a.id; draw(); home(); }; cr.append(b); });
+  cr.append(el("span",null,"‹"), el("strong",null,disp(byId[focus])));
+}
+
+/* ——— legend, stats, search, filters ——— */
+(function(){
+  const all = Object.values(byId), comp = all.filter(isComp);
+  document.getElementById("stats").innerHTML =
+    `<span><b>${toAr(comp.length)}</b> صحابيًا وصحابية</span><span><b>${toAr(all.filter(n=>n.tags.includes("umm")).length)}</b> من أمهات المؤمنين</span>` +
+    `<span><b>${toAr(all.filter(n=>n.tags.includes("ashara")).length)}</b> من العشرة المبشرين</span><span><b>${toAr(all.length)}</b> اسمًا في الشجرة</span>`;
+  const box = document.getElementById("clans");
+  CLANS.forEach(([key,label,head])=>{
+    const b = el("button","clan"); b.type="button"; b.style.setProperty("--c",`var(--c-${key})`);
+    const n = all.filter(x=>x.clan===key && isComp(x)).length;
+    b.append(el("span","sw"), document.createTextNode(label + (n ? " (" + toAr(n) + ")" : "")));
+    b.onclick = () => select(head, true);
+    box.append(b);
+  });
+})();
+const results = document.getElementById("results");
+function showList(title, list){
+  results.replaceChildren();
+  if(!title){ results.hidden = true; return; }
+  results.hidden = false; results.append(el("div","rh", title));
+  if(!list.length){ results.append(el("div","rs","لا توجد نتائج. جرّب الاسم أو الكنية أو اللقب.")); return; }
+  list.forEach(nd => {
+    const b = el("button","res"); b.type="button"; b.style.setProperty("--c",`var(--c-${nd.clan})`);
+    b.append(el("span","rn", disp(nd)), el("span","rs", nd.dn ? nasab(nd).split(" ").slice(0,4).join(" ") : shortNasab(nd)));
+    b.onclick = () => select(nd.id, true); results.append(b);
+  });
+}
+const FILTERS = [
+  ["all","الكل",null],
+  ["ashara","العشرة المبشرون",n=>n.tags.includes("ashara")],
+  ["umm","أمهات المؤمنين",n=>n.tags.includes("umm")],
+  ["bayt","آل بيت النبي ﷺ",n=>n.tags.includes("bayt")],
+  ["fem","الصحابيات",n=>n.t==="f"],
+  ["ansar","الأنصار",n=>isComp(n) && (n.clan==="aws"||n.clan==="khaz")],
+  ["shuhada","استشهدوا في الغزوات",n=>["hamza","musab","ubayda","abdullahjh","abdullahs","jafar","zaydharitha","zaydk","abuhudhayfa"].includes(n.id)],
+];
+const chips = document.getElementById("chips");
+FILTERS.forEach(([key,label,fn],i) => {
+  const c = el("button","chip",label); c.type="button"; c.setAttribute("aria-pressed", i===0);
+  c.onclick = () => {
+    document.getElementById("q").value = "";
+    chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===c));
+    if(!fn) return showList(null);
+    const list = Object.values(byId).filter(fn); showList(label + " (" + toAr(list.length) + ")", list);
+  };
+  chips.append(c);
+});
+document.getElementById("q").addEventListener("input", e => {
+  const q = norm(e.target.value);
+  chips.querySelectorAll(".chip").forEach((x,i) => x.setAttribute("aria-pressed", i===0));
+  if(q.length<2) return showList(null);
+  const list = Object.values(byId).filter(nd => [nd.dn,nd.n,nd.k,nd.l,nd.an].some(v => v && norm(v).includes(q)))
+    .sort((a,b) => (isComp(b)||b.t==="P") - (isComp(a)||a.t==="P")).slice(0,24);
+  showList("نتائج البحث (" + toAr(list.length) + ")", list);
+});
+document.getElementById("expandAll").onclick = () => { collapsed.clear(); draw(); fit(); };
+document.getElementById("collapseAll").onclick = () => {
+  const keep = new Set(ancestors("prophet").map(a=>a.id).concat(roots, ["prophet"]));
+  collapsed.clear();
+  Object.values(byId).forEach(n => { if(n.kids.length && !keep.has(n.id)) collapsed.add(n.id); });
+  focus = null; draw(); home();
+};
+
+/* ——— PDF export: paint the chart onto canvas tiles and place them on one large page ——— */
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function fitText(ctx, txt, max){ if(ctx.measureText(txt).width<=max) return txt; let t = txt; while(t.length>1 && ctx.measureText(t+"…").width>max) t = t.slice(0,-1); return t+"…"; }
+function paintScene(ctx, P){
+  const C = k => P.colors[k];
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0,0,P.W,P.H);
+  ctx.direction = "rtl"; ctx.textBaseline = "middle";
+  // header
+  const R = P.W - P.M;
+  ctx.textAlign = "right"; ctx.fillStyle = "#16221D";
+  ctx.font = "700 46px 'Reem Kufi', sans-serif"; ctx.fillText("۞ شجرة أنساب الصحابة", R, P.M + 26);
+  ctx.font = "400 17px 'IBM Plex Sans Arabic', sans-serif"; ctx.fillStyle = "#5C6962";
+  ctx.fillText(P.subtitle, R, P.M + 66);
+  // legend: clans
+  let x = R, y = P.M + 104;
+  ctx.font = "500 15px 'IBM Plex Sans Arabic', sans-serif";
+  for(const [key,label] of CLANS){
+    const w = ctx.measureText(label).width + 34;
+    if(x - w < P.M){ x = R; y += 28; }
+    ctx.fillStyle = C(key); rr(ctx, x-16, y-8, 16, 16, 4); ctx.fill();
+    ctx.fillStyle = "#16221D"; ctx.fillText(label, x-22, y);
+    x -= w + 14;
+  }
+  // legend: kinds
+  y += 34; x = R;
+  const kinds = [["p","رسول الله ﷺ"],["s","صحابي"],["f","صحابية"],["a","من الآباء والأجداد"],["c","مات صغيرًا"],["g","أصل أو قبيلة"],["gap","أجيال لم تُذكر"],["★","العشرة المبشرون"],["◆","أمهات المؤمنين"],["✦","آل البيت"]];
+  for(const [k,label] of kinds){
+    const w = ctx.measureText(label).width + 56;
+    if(x - w < P.M){ x = R; y += 28; }
+    const bx = x-36, by = y-9;
+    ctx.save(); ctx.lineWidth = 1.5;
+    if(k==="p"){ ctx.fillStyle="#E8C062"; rr(ctx,bx,by,36,18,4); ctx.fill(); ctx.strokeStyle="#8A6512"; ctx.stroke(); }
+    else if(k==="s"){ ctx.fillStyle=C("makh"); rr(ctx,bx,by,36,18,4); ctx.fill(); }
+    else if(k==="f"){ ctx.fillStyle=C("zuhra"); rr(ctx,bx,by,36,18,9); ctx.fill(); }
+    else if(k==="a"){ ctx.strokeStyle=C("root"); rr(ctx,bx,by,36,18,4); ctx.stroke(); }
+    else if(k==="c"){ ctx.setLineDash([4,3]); ctx.strokeStyle="#9C7320"; rr(ctx,bx,by,36,18,4); ctx.stroke(); }
+    else if(k==="g"){ ctx.setLineDash([4,3]); ctx.strokeStyle=C("qah"); rr(ctx,bx,by,36,18,2); ctx.stroke(); }
+    else if(k==="gap"){ ctx.setLineDash([5,4]); ctx.strokeStyle="#5C6962"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx,y); ctx.lineTo(bx+36,y); ctx.stroke(); }
+    else { ctx.fillStyle = k==="★" ? "#C8901A" : k==="◆" ? C("zuhra") : C("hashim"); ctx.textAlign="center"; ctx.font="16px sans-serif"; ctx.fillText(k, bx+18, y); ctx.textAlign="right"; ctx.font = "500 15px 'IBM Plex Sans Arabic', sans-serif"; }
+    ctx.restore();
+    ctx.fillStyle = "#16221D"; ctx.fillText(label, x-44, y);
+    x -= w + 14;
+  }
+  // chart
+  ctx.save(); ctx.translate(P.ox, P.oy);
+  ctx.lineWidth = 1.7;
+  for(const p of P.links){
+    ctx.strokeStyle = C(p.c); ctx.globalAlpha = p.c==="root" ? .7 : .9;
+    ctx.setLineDash(p.gap ? [5,4] : []);
+    ctx.stroke(new Path2D(p.d));
+  }
+  ctx.globalAlpha = 1; ctx.setLineDash([]);
+  ctx.textAlign = "center";
+  for(const n of laid){
+    const x0 = n.x - W/2, y0 = n.y, col = C(n.clan), fem = isFem(n);
+    const rad = fem ? 25 : (n.t==="g" ? 3 : 7);
+    let txtCol = "#FFFFFF", subCol = "rgba(255,255,255,.9)";
+    ctx.save();
+    if(n.t==="P"){
+      const g = ctx.createLinearGradient(0,y0,0,y0+H); g.addColorStop(0,"#F5DD92"); g.addColorStop(1,"#E2B54E");
+      ctx.fillStyle = g; rr(ctx,x0,y0,W,H,rad); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#8A6512"; ctx.stroke();
+      txtCol = "#3A2900"; subCol = "#5A4300";
+    } else if(n.t==="s"||n.t==="f"){
+      ctx.fillStyle = col; rr(ctx,x0,y0,W,H,rad); ctx.fill();
+    } else {
+      ctx.fillStyle = "#FFFFFF"; rr(ctx,x0,y0,W,H,rad); ctx.fill();
+      ctx.lineWidth = 1.5;
+      if(n.t==="c"){ ctx.setLineDash([4,3]); ctx.strokeStyle = "#9C7320"; }
+      else if(n.t==="g"){ ctx.setLineDash([4,3]); ctx.strokeStyle = col; }
+      else ctx.strokeStyle = col;
+      ctx.stroke(); txtCol = n.t==="g" ? col : "#16221D"; subCol = "#5C6962";
+    }
+    ctx.restore();
+    const name = disp(n), sl = subLine(n);
+    const strong = n.t==="s"||n.t==="f"||n.t==="P";
+    let fs = n.t==="P" ? 16 : (name.length>15 ? 13 : 15);
+    ctx.font = (n.t==="g" ? `500 ${fs-1}px 'Reem Kufi'` : `${strong?700:400} ${fs}px Amiri`) + ", serif";
+    ctx.fillStyle = txtCol;
+    ctx.fillText(fitText(ctx,name,W-14), n.x, sl ? y0+18 : y0+H/2);
+    if(sl){ ctx.font = "400 10.5px 'IBM Plex Sans Arabic', sans-serif"; ctx.fillStyle = subCol; ctx.fillText(fitText(ctx,sl,W-14), n.x, y0+37); }
+    const bd = BADGES.filter(b=>n.tags.includes(b[0]));
+    bd.forEach((b,i)=>{
+      const cx = x0 + 2 + i*19, cy = y0 - 1;
+      ctx.beginPath(); ctx.arc(cx, cy, 8.5, 0, Math.PI*2); ctx.fillStyle="#FFFFFF"; ctx.fill(); ctx.strokeStyle="#C6D0C9"; ctx.lineWidth=1; ctx.stroke();
+      ctx.fillStyle = b[0]==="ashara" ? "#C8901A" : b[0]==="umm" ? C("zuhra") : C("hashim");
+      ctx.font = "10px sans-serif"; ctx.fillText(b[1], cx, cy+.5);
+    });
+  }
+  ctx.restore();
+  // footer
+  ctx.textAlign = "right"; ctx.font = "400 13px 'IBM Plex Sans Arabic', sans-serif"; ctx.fillStyle = "#5C6962";
+  ctx.fillText("المصادر: جمهرة أنساب العرب لابن حزم، الاستيعاب لابن عبد البر، أسد الغابة لابن الأثير، الإصابة لابن حجر. سنوات الوفاة بالهجري على أشهر الأقوال.", R, P.H - P.M/2 - 8);
+}
+
+const pdfBtn = document.getElementById("pdfBtn"), pdfLbl = document.getElementById("pdfLbl"), pdfMsg = document.getElementById("pdfMsg");
+let downloads = null;
+if(window.claude && window.claude.use){ window.claude.use("downloads").then(d => { downloads = d;  }).catch(()=>{}); }
+pdfBtn.addEventListener("click", async () => {
+  if(!window.jspdf){ pdfMsg.textContent = "تعذّر تحميل أداة PDF، أعد تحميل الصفحة."; return; }
+  pdfBtn.disabled = true; pdfLbl.textContent = "جارٍ تجهيز الملف…";
+  try{
+    await Promise.all(["700 15px Amiri","400 15px Amiri","700 46px 'Reem Kufi'","500 14px 'Reem Kufi'","400 13px 'IBM Plex Sans Arabic'","500 15px 'IBM Plex Sans Arabic'"].map(f=>document.fonts.load(f,"عربي")));
+    const M = 60, HEAD = 230;
+    const PW = Math.max(bounds.w + 2*M, 1400), PH = HEAD + bounds.h + 2*M + 30;
+    const colors = Object.fromEntries(CLANS.map(c=>[c[0], cssVar("--c-"+c[0]) || "#666"])); colors.root = "#75807A";
+    const scope = focus ? "فرع: " + disp(byId[focus]) : "الشجرة كاملة";
+    const P = {W:PW, H:PH, M, ox:(PW - bounds.w)/2, oy: HEAD + M, links: linkPaths(), colors,
+      subtitle: `${scope} · من علم الأنساب وعلم الرجال · ${toAr(laid.length)} اسمًا`};
+    const k = Math.min(.75, 14000/PW, 14000/PH);
+    const area = PW*PH; const Rz = area*9 <= 1.5e8 ? 3 : area*4 <= 1.5e8 ? 2 : 1.5;
+    const T = Math.floor(2048/Rz);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({orientation: PW>=PH ? "landscape" : "portrait", unit:"pt", format:[PW*k, PH*k], compress:true});
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    const total = Math.ceil(PW/T)*Math.ceil(PH/T); let done = 0;
+    for(let ty=0; ty<PH; ty+=T){
+      for(let tx=0; tx<PW; tx+=T){
+        const tw = Math.min(T, PW-tx), th = Math.min(T, PH-ty);
+        cv.width = Math.ceil(tw*Rz); cv.height = Math.ceil(th*Rz);
+        ctx.setTransform(Rz,0,0,Rz,-tx*Rz,-ty*Rz);
+        paintScene(ctx, P);
+        pdf.addImage(cv.toDataURL("image/jpeg",.92), "JPEG", tx*k, ty*k, tw*k, th*k, undefined, "FAST");
+        done++; pdfLbl.textContent = `جارٍ التجهيز ${toAr(Math.round(done/total*100))}٪`;
+        await new Promise(r=>setTimeout(r,0));
+      }
+    }
+    const blob = pdf.output("blob");
+    pdfLbl.textContent = "بانتظار تأكيد الحفظ…";
+    const fname = focus ? `شجرة-أنساب-الصحابة-${(byId[focus].dn||byId[focus].n).replace(/\s+/g,"-")}.pdf` : "شجرة-أنساب-الصحابة.pdf";
+    if(downloads){ await downloads.save({filename: fname, data: blob}); }
+    else { const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = fname.replace("شجرة-أنساب-الصحابة","sahaba-family-tree"); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); }
+    pdfMsg.textContent = "تم حفظ الملف.";
+  }catch(err){
+    const code = err && err.code;
+    pdfMsg.textContent = code==="declined" ? "أُلغي الحفظ." : code==="rate_limited" ? "هناك نافذة حفظ مفتوحة، حاول بعد قليل." : "تعذّر إنشاء الملف. حاول مرة أخرى.";
+  }finally{
+    pdfBtn.disabled = false; pdfLbl.textContent = "تحميل الشجرة PDF";
+  }
+});
+
+/* ——— start ——— */
+draw(); home();
+window.treeHome = home; window.treeSelect = id => select(id, true);
+if(matchMedia("(min-width:900px)").matches){ /* keep the chart clear at first sight */ }
+window.addEventListener("resize", ()=>apply());
+</script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const E = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+const SVGNS = "http://www.w3.org/2000/svg";
+const S = (tag, at, txt) => { const e = document.createElementNS(SVGNS, tag); for(const k in at) e.setAttribute(k, at[k]); if(txt != null) e.textContent = txt; return e; };
+const DIG = "٠١٢٣٤٥٦٧٨٩";
+const ar = v => String(v).replace(/\d/g, d => DIG[d]);
+const arN = n => ar(Math.round(n).toLocaleString("en-US")).replace(/,/g, "٬");
+const nrm = s => (s||"").replace(/[ً-ْٰـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
+const toLatinDigits = s => s.replace(/[٠-٩]/g, d => DIG.indexOf(d));
+const GEN = ["الصحابة","التابعون","أتباع التابعين","شيوخ المصنفين ومن في طبقتهم"];
+const genName = g => g < 0 ? "طبقة غير محددة" : GEN[g];
+const gc = g => g < 0 ? "var(--muted)" : `var(--g${g})`;
+const ERAS = [[-13,11,"العهد النبوي"],[11,40,"الخلفاء الراشدون"],[40,132,"الدولة الأموية"],[132,270,"الدولة العباسية"]];
+const HIGH = {3:"الثلاثيات",4:"الرباعيات",5:"الخماسيات"};
+
+const COLS = {
+  bukhari:{name:"صحيح البخاري", short:"البخاري", sym:"خ", author:5495, eyebrow:"الجامع المسند الصحيح للإمام محمد بن إسماعيل البخاري (١٩٤–٢٥٦هـ)"},
+  muslim:{name:"صحيح مسلم", short:"مسلم", sym:"م", author:6116, eyebrow:"المسند الصحيح للإمام مسلم بن الحجاج القشيري النيسابوري (ت ٢٦١هـ)"},
+  abudawud:{name:"سنن أبي داود", short:"أبو داود", sym:"د", author:2577, eyebrow:"السنن للإمام أبي داود سليمان بن الأشعث السجستاني (٢٠٢–٢٧٥هـ)"},
+  tirmidhi:{name:"جامع الترمذي", short:"الترمذي", sym:"ت", author:10859, eyebrow:"الجامع للإمام أبي عيسى محمد بن عيسى الترمذي (ت ٢٧٩هـ)"},
+  nasai:{name:"سنن النسائي", short:"النسائي", sym:"س", author:9712, eyebrow:"السنن الصغرى (المجتبى) للإمام أحمد بن شعيب النسائي (٢١٥–٣٠٣هـ)"},
+  ibnmajah:{name:"سنن ابن ماجه", short:"ابن ماجه", sym:"ق", author:10935, eyebrow:"السنن للإمام محمد بن يزيد ابن ماجه القزويني (٢٠٩–٢٧٣هـ)"},
+};
+const COL_KEYS = Object.keys(COLS);
+const cnt = (r, k) => { const i = COL_KEYS.indexOf(k); return r && r.c ? [r.c[i*2] || 0, r.c[i*2+1] || 0] : [0, 0]; };
+const symsOf = r => COL_KEYS.filter(k => cnt(r, k)[0] > 0);
+function symChips(r){
+  const box = E("div","syms"); const has = symsOf(r);
+  COL_KEYS.forEach(k => { const s = E("span", has.includes(k) ? "on" : null, COLS[k].sym); s.title = COLS[k].name + (has.includes(k) ? ": " + arN(cnt(r,k)[0]) + " رواية" : ": لا روايات"); box.append(s); });
+  if(has.length === 6){ const t = E("em", null, "ع: روى له الجماعة"); box.append(t); }
+  return box;
+}
+
+/* tree ↔ narrator links (checked by hand) */
+const T2R = {abbas:3138,ali:4500,ummhani:5060,husayn:1479,abdullahj:3599,fadl:5098,ibnabbas:3732,jubayr:1119,abusufyan:2881,muawiya:6225,
+  ummhabiba:2020,uthman:4307,zubayr:2065,ibnzubayr:3655,hakim:1596,saad:2289,abdrahman:3378,abubakr:3783,aisha:3026,asma:622,abdrahmanb:3222,
+  talha:3000,khalid:1764,ummsalama:6741,said:2369,umar:4677,ibnumar:3807,hafsa:1565,asim:3046,amribnas:4844,abdullahamr:3823,sawda:2700,
+  abuubayda:3078,ibnmasud:3913,zaynabjh:2214,maymuna:6480,lubaba:5341,saadmuadh:10121,usayd:712,abuayyub:1731,zaydthabit:2177,ubayy:398,
+  anas:822,abdullahs:15546,jabir:1091,qayss:5247,muadhj:6205,ubadasamit:3120,abuhurayra:3320,ammar:4621,usama:539,juwayriya:1193,
+  safiyyah:2917,bilal:1004,fatima:5066,abudharr:1181,salman:2506};
+const R2T = Object.fromEntries(Object.entries(T2R).map(([t,r]) => [r,t]));
+
+/* ——— loading ——— */
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.append(s); }); }
+const DATA = {};      // per collection: {books, H, HN, POS, NR, refs, minLen, txt:{}}
+window.__index = (col, books, H) => {
+  const d = DATA[col] = {books, H, HN:{}, POS:{}, NR:{}, refs:{}, txt:{}, loads:{}};
+  const full = c => R[c[0]] && R[c[0]].g === 0 && c[c.length-1] === COLS[col].author;
+  d.full = full;
+  let minLen = 99;
+  H.forEach((h, i) => {
+    const [id, , , chains, , ref] = h; d.HN[id] = h; d.POS[id] = i;
+    if(ref != null) (d.refs[ref] || (d.refs[ref] = [])).push(id);
+    const ids = new Set(), tea = new Set(), stu = new Set();
+    chains.forEach(c => { if(full(c)) minLen = Math.min(minLen, c.length); c.forEach((x, j) => { ids.add(x); if(j > 0) tea.add(x + ">" + c[j-1]); if(j < c.length-1) stu.add(x + ">" + c[j+1]); }); });
+    ids.forEach(x => { const s = d.NR[x] || (d.NR[x] = {n:0, sah:0, list:[], tea:{}, stu:{}}); s.n++; s.list.push(id); });
+    new Set(chains.map(c => c[0])).forEach(x => d.NR[x].sah++);
+    tea.forEach(k => { const [a,b] = k.split(">"); d.NR[a].tea[b] = (d.NR[a].tea[b]||0) + 1; });
+    stu.forEach(k => { const [a,b] = k.split(">"); d.NR[a].stu[b] = (d.NR[a].stu[b]||0) + 1; });
+  });
+  d.minLen = minLen;
+};
+window.__book = (col, bi, t) => { DATA[col].txt[bi] = t; };
+let R;
+const rawiReady = loadScript("data/rawi.js").then(() => { R = window.RAWI; });
+const colLoads = {};
+function loadCol(col){
+  return colLoads[col] || (colLoads[col] = rawiReady.then(() => loadScript("data/" + col + "/index.js")).then(() => DATA[col])
+    .catch(err => { document.querySelectorAll("#bkMain, #bkStats").forEach(x => { x.textContent = "تعذّر تحميل بيانات الأحاديث. تأكد من وجود مجلد data بجانب الصفحة."; }); throw err; }));
+}
+const allCols = () => Promise.all(COL_KEYS.map(loadCol));
+function ensureBook(col, bi){
+  const d = DATA[col];
+  if(d.txt[bi]) return Promise.resolve(d.txt[bi]);
+  return d.loads[bi] || (d.loads[bi] = loadScript("data/" + col + "/books/" + String(bi).padStart(3,"0") + ".js").then(() => d.txt[bi]));
+}
+
+/* ——— helpers ——— */
+const rn = id => (R && R[id] ? R[id].s : "؟");
+function gradeOf(r){
+  if(r.g === 0) return ["gr-sah", r.gh && !/صحاب/.test(r.gh) ? r.gh : "صحابي"];
+  const g = r.gh || "";
+  if(!g) return ["gr-na", "لا رتبة"];
+  if(/ضعيف|متروك|مجهول|كذاب|منكر|لين/.test(g) && !/ثقة/.test(g)) return ["gr-bad", g];
+  if(/ثقة|إمام|حافظ|حجة|أمير المؤمنين/.test(g)) return ["gr-ok", g];
+  if(/صدوق|مقبول|لا بأس/.test(g)) return ["gr-warn", g];
+  return ["gr-na", g];
+}
+const shortGrade = g => g.length > 34 ? g.slice(0, 33) + "…" : g;
+const yr = v => { const k = Math.floor(v + 0.25); return k < 0 ? ar(-k) + " ق.هـ" : ar(k) + "هـ"; };
+function deathTxt(r){ return r.d != null ? "ت " + yr(r.d) : "الوفاة غير معروفة"; }
+function lifeOf(r){
+  if(!r || r.d == null) return null;
+  let b = r.b, est = !!r.be;
+  if(b == null || b >= r.d){ b = r.d - 65; est = true; }
+  return {b, d:r.d, est};
+}
+function copyText(txt, btn){
+  const done = ok => { const o = btn.textContent; btn.textContent = ok ? "نُسخ" : "حدّد النص وانسخه"; setTimeout(() => btn.textContent = o, 1600); };
+  try{ navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); }catch(e){ done(false); }
+}
+function numLabel(col, h){ return h[5] != null ? ar(h[5]) : ar(h[0]); }
+
+/* ——— timeline ——— */
+function timeline(rows, opt = {}){
+  const W = 860, LW = 190, PL = 16, PR = W - LW - 12, TOP = 46, RH = opt.rh || 30, BOT = 26;
+  const y0 = opt.from ?? -60, y1 = opt.to ?? 270;
+  const X = y => PR - (y - y0) / (y1 - y0) * (PR - PL);           // earlier years on the right
+  const Hh = TOP + rows.length * RH + BOT;
+  const svg = S("svg", {viewBox:`0 0 ${W} ${Hh}`, direction:"ltr", style:"direction:ltr", class:"tl-svg", role:"img", "aria-label": opt.label || "خط زمني لأعمار الرواة"});
+  ERAS.forEach(([a,b,t], i) => {
+    const xa = X(Math.max(a,y0)), xb = X(Math.min(b,y1)); if(xb >= xa) return;
+    svg.append(S("rect", {x:xb, y:4, width:xa-xb, height:18, rx:4, class: i%2 ? "era2" : "era"}));
+    if(xa - xb > 70) svg.append(S("text", {x:(xa+xb)/2, y:16.5, "text-anchor":"middle", "font-size":11, class:"mut"}, t));
+    svg.append(S("rect", {x:xb, y:TOP-4, width:xa-xb, height:rows.length*RH+4, class: i%2 ? "era2" : "era", opacity:.35}));
+  });
+  for(let y = Math.ceil(y0/20)*20; y <= y1; y += 20){
+    const x = X(y);
+    svg.append(S("line", {x1:x, x2:x, y1:TOP-6, y2:Hh-BOT+2, class:"grid", opacity:.6}));
+    svg.append(S("text", {x, y:Hh-8, "text-anchor":"middle", "font-size":10.5, class:"mut"}, y === 0 ? "الهجرة" : yr(y)));
+  }
+  svg.append(S("line", {x1:X(0), x2:X(0), y1:TOP-6, y2:Hh-BOT+2, class:"hij"}));
+  svg.append(S("text", {x:X(0), y:TOP-10, "text-anchor":"middle", "font-size":10, class:"mut"}, "الهجرة"));
+  const L = rows.map(r => r.life);
+  if(opt.links) for(let i = 0; i < rows.length-1; i++){
+    const a = L[i], b = L[i+1]; if(!a || !b) continue;
+    const s = Math.max(a.b, b.b), e = Math.min(a.d, b.d), yA = TOP + i*RH + RH/2;
+    if(e > s){
+      svg.append(S("rect", {x:X(e), y:yA, width:X(s)-X(e), height:RH, class:"ov"}));
+      svg.append(S("text", {x:X(e)-4, y:yA+RH/2+4, "text-anchor":"end", "font-size":10.5, class:"mut"}, "عاصره " + ar(Math.round(e - s)) + " سنة"));
+    }
+  }
+  rows.forEach((r, i) => {
+    const yc = TOP + i*RH + RH/2, l = r.life;
+    const g = S("g", {class: r.id ? "bar" : ""});
+    g.append(S("text", {x:W-8, y:yc+4.5, "text-anchor":"end", "font-size":13, "font-weight":600, style:"font-family:var(--f-names)"}, r.label));
+    if(l){
+      const col = r.color || gc(r.g);
+      const xb = X(l.b), xd = X(l.d);
+      if(l.est){
+        const xe = X(Math.min(l.d, l.b + 22));
+        g.append(S("rect", {x:xe, y:yc-6, width:Math.max(1, xb-xe), height:12, rx:3, fill:col, opacity:.28}));
+        g.append(S("rect", {x:xd, y:yc-6, width:Math.max(2, xe-xd), height:12, rx:3, fill:col}));
+      } else g.append(S("rect", {x:xd, y:yc-6, width:Math.max(2, xb-xd), height:12, rx:3, fill:col}));
+      const lab = r.years || ((l.est ? "ت " : yr(l.b) + " – ") + yr(l.d));
+      if(xd > PL + 70) g.append(S("text", {x:xd-5, y:yc+4, "text-anchor":"end", "font-size":10.5, class:"mut"}, lab));
+      else g.append(S("text", {x:xb+5, y:yc+4, "text-anchor":"start", "font-size":10.5, class:"mut"}, lab));
+      g.append(S("title", {}, r.label + ": " + (l.est ? "الميلاد تقديري، " : "الميلاد " + yr(l.b) + "، ") + "الوفاة " + yr(l.d)));
+    } else g.append(S("text", {x:PR, y:yc+4, "text-anchor":"end", "font-size":11, class:"mut"}, "التواريخ غير معروفة"));
+    if(r.id) g.addEventListener("click", () => openNarrator(r.id));
+    svg.append(g);
+  });
+  const wrap = E("div","tl-wrap"); wrap.append(svg); return wrap;
+}
+function genLegend(withProphet){
+  const d = E("div","legend2");
+  if(withProphet){ const s = E("span"); const i = E("i"); i.style.setProperty("--c","var(--gold)"); s.append(i, "النبي ﷺ"); d.append(s); }
+  GEN.forEach((n, g) => { const s = E("span"); const i = E("i"); i.style.setProperty("--c", gc(g)); s.append(i, n); d.append(s); });
+  const s = E("span"); const i = E("i"); i.style.setProperty("--c","var(--muted)"); i.style.opacity=".35"; s.append(i, "الميلاد تقديري"); d.append(s);
+  return d;
+}
+const PROPHET_ROW = {label:"النبي ﷺ", life:{b:-53, d:11, est:false}, color:"var(--gold)", years:"٥٣ ق.هـ – ١١هـ"};
+
+/* ——— hadith list & view ——— */
+let col = "bukhari";
+const cur = Object.fromEntries(COL_KEYS.map(k => [k, null]));
+let listNums = [], listMode = {type:"book", bi:0};
+const D = () => DATA[col];
+function setList(mode){
+  listMode = mode;
+  const d = D(); let nums, title;
+  if(mode.type === "book"){ nums = d.H.filter(h => h[1] === mode.bi).map(h => h[0]); title = d.books[mode.bi] + " · " + ar(nums.length); }
+  else { nums = mode.nums; title = mode.title + " · " + ar(nums.length); }
+  listNums = nums;
+  $("bkLTitle").textContent = title;
+  $("bkLClear").hidden = mode.type === "book";
+  $("bkThul").setAttribute("aria-pressed", mode.type === "high");
+  const box = $("bkList"); box.replaceChildren();
+  const frag = document.createDocumentFragment();
+  nums.slice(0, 1500).forEach(n => {
+    const h = d.HN[n]; const b = E("button","hrow"); b.type = "button"; b.dataset.n = n;
+    if(n === cur[col]) b.setAttribute("aria-current","true");
+    b.append(E("span","no", numLabel(col, h)), E("span","tx", h[4]), E("span","by", "عن " + rn(h[3][0][0]) + (mode.type !== "book" ? " · " + d.books[h[1]] : "")));
+    b.onclick = () => openHadith(n, true);
+    frag.append(b);
+  });
+  if(!nums.length) frag.append(E("div","note2","لا توجد نتائج."));
+  box.append(frag);
+}
+async function openHadith(id, fromList){
+  const c = col; await loadCol(c); if(c !== col) return;
+  const d = D(), h = d.HN[id]; if(!h) return;
+  cur[c] = id;
+  const [n, bi, bab, chains, , ref] = h;
+  if(!fromList && !(listMode.type === "book" && listMode.bi === bi) && !listNums.includes(n)){ $("bkBook").value = bi; setList({type:"book", bi}); }
+  $("bkList").querySelectorAll(".hrow").forEach(x => { if(+x.dataset.n === n){ x.setAttribute("aria-current","true"); if(!fromList) x.scrollIntoView({block:"nearest"}); } else x.removeAttribute("aria-current"); });
+  const main = $("bkMain"); main.replaceChildren(E("div","panel loading","جارٍ تحميل نص الحديث…"));
+  const txt = (await ensureBook(c, bi))[n] || ["",""];
+  if(cur[c] !== n || col !== c) return;
+  const [full, matn] = txt, C = COLS[c];
+  main.replaceChildren();
+
+  const p = E("div","panel");
+  const nav = E("div","hnav");
+  const isMuq = /مقدمة/.test(d.books[bi]);
+  const hn = E("div","hnum", isMuq ? "المقدمة" + (ref != null ? " · " + ar(ref) : "") : (ref != null ? "الحديث رقم " + ar(ref) : "رقم " + ar(n))); hn.append(E("small", null, C.name + (ref != null && ref !== n ? " · التسلسل " + ar(n) : "")));
+  const btns = E("div","row2");
+  const i = d.POS[n];
+  const prev = E("button","sbtn","السابق →"); prev.type="button"; prev.disabled = i <= 0; prev.onclick = () => openHadith(d.H[i-1][0]);
+  const next = E("button","sbtn","← التالي"); next.type="button"; next.disabled = i >= d.H.length-1; next.onclick = () => openHadith(d.H[i+1][0]);
+  const cp = E("button","sbtn","نسخ الحديث"); cp.type="button"; cp.onclick = () => copyText(C.name + "، رقم " + (ref != null ? ref : n) + " (" + d.books[bi] + "، " + bab + ")\n" + full, cp);
+  btns.append(prev, next, cp); nav.append(hn, btns); p.append(nav);
+  const cr = E("p","crumb"); cr.append(E("b", null, d.books[bi]), bab ? " › " + bab : ""); p.append(cr);
+  p.append(E("p","matn", matn || full));
+  if(matn){
+    const f = E("p","full", full); f.hidden = true;
+    const t = E("button","sbtn tgl","عرض النص الكامل مع السند"); t.type="button";
+    t.onclick = () => { f.hidden = !f.hidden; t.textContent = f.hidden ? "عرض النص الكامل مع السند" : "إخفاء السند"; };
+    p.append(t, f);
+  }
+  main.append(p);
+
+  const cp2 = E("div","panel");
+  cp2.append(E("h3", null, "رجال السند"));
+  cp2.append(E("p","sub", chains.length > 1 ? "لهذا الحديث " + ar(chains.length) + " طرق في البيانات. اختر الطريق لعرضه." : "من الصحابي الراوي إلى الإمام " + C.short + ". اضغط على أي راوٍ لترى ترجمته."));
+  const chainBox = E("div"), tlBox = E("div");
+  const draw = k => {
+    const ch0 = chains[k]; chainBox.replaceChildren(); tlBox.replaceChildren();
+    const ch = E("div","chain");
+    if(/صلى الله عليه وسلم|النبي|رسول الله/.test(full) && R[ch0[0]] && R[ch0[0]].g === 0){
+      const pr = E("div","cn prophet"); pr.append(E("span","ix","ﷺ"), E("span","nm2","رسول الله ﷺ"), E("span","mt","يذكره الصحابي في الحديث"));
+      ch.append(pr, E("div","arrow","عنه"));
+    }
+    ch0.forEach((id, j) => {
+      const r = R[id]; if(!r) return;
+      const b = E("button","cn"); b.type="button"; b.style.setProperty("--gc", gc(r.g));
+      const mt = E("span","mt"); const [gcls, gtxt] = gradeOf(r);
+      mt.append(E("span", null, genName(r.g)), E("span","grade " + gcls, shortGrade(gtxt)), E("span", null, deathTxt(r)));
+      b.append(E("span","ix", ar(j+1)), E("span","nm2", r.s), mt);
+      b.onclick = () => openNarrator(id);
+      ch.append(b);
+      if(j < ch0.length-1) ch.append(E("div","arrow", j === 0 ? "حدّث عنه" : "عنه"));
+    });
+    chainBox.append(ch);
+    const rows = [PROPHET_ROW, ...ch0.map(id => ({label:rn(id), life:lifeOf(R[id]), g:R[id] ? R[id].g : -1, id}))];
+    tlBox.append(E("h3", null, "الخط الزمني للسند"), E("p","sub","متى عاش كل راوٍ، والمنطقة الرمادية بين كل راويين هي السنوات التي عاشاها معًا."));
+    tlBox.append(timeline(rows, {links:true, label:"أعمار رجال السند"}), genLegend(true));
+    tlBox.append(E("p","note2","سنة الوفاة هي القول الأوسط مما في كتب التراجم، وتظهر كل الأقوال في ترجمة الراوي. والميلاد الباهت تقديري. فالخط الزمني للتقريب لا للتحقيق."));
+  };
+  if(chains.length > 1){
+    const chips = E("div","chips2");
+    chains.forEach((cc, k) => { const b = E("button","sbtn","الطريق " + ar(k+1) + ": " + rn(cc[cc.length-2] || cc[0])); b.type="button"; b.setAttribute("aria-pressed", k === 0);
+      b.onclick = () => { chips.querySelectorAll(".sbtn").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(k); }; chips.append(b); });
+    cp2.append(chips);
+  }
+  cp2.append(chainBox); main.append(cp2);
+  const tlp = E("div","panel"); tlp.append(tlBox); main.append(tlp);
+  draw(0);
+
+  const sah = chains[0][0], key = chains[0].join("-");
+  const same = d.H.filter(x => x[0] !== n && x[3].some(cc => cc.join("-") === key)).map(x => x[0]);
+  const fp = E("div","panel"); fp.append(E("h3", null, "حول هذا الحديث"));
+  const facts = E("div","facts2");
+  const fact = (big, small, btnTxt, fn) => { const f = E("div","fact"); f.append(E("b", null, big), E("span", null, small)); if(btnTxt){ const b = E("button","sbtn",btnTxt); b.type="button"; b.onclick = fn; f.append(b); } facts.append(f); };
+  const fc = chains.filter(d.full), L = fc.length ? Math.min(...fc.map(cc => cc.length)) - 1 : chains[0].length - 1;
+  fact(ar(L), "رواة بين الإمام " + C.short + " والنبي ﷺ" + (fc.length && HIGH[L] && L === d.minLen - 1 ? " (من " + HIGH[L] + ")" : ""));
+  if(d.NR[sah]) fact(arN(d.NR[sah].sah), "رواية لـ" + rn(sah) + " في " + C.name, "عرضها", () => setList({type:"nums", title:"أحاديث " + rn(sah), nums:d.H.filter(x => x[3].some(cc => cc[0] === sah)).map(x => x[0])}));
+  fact(arN(same.length), "رواية أخرى بالإسناد نفسه", same.length ? "عرضها" : null, () => setList({type:"nums", title:"بالإسناد نفسه", nums:[n, ...same]}));
+  if(ref != null && d.refs[ref] && d.refs[ref].length > 1) fact(ar(d.refs[ref].length), "روايات تحت رقم " + ar(ref), "عرضها", () => setList({type:"nums", title:"روايات الحديث " + ar(ref), nums:d.refs[ref]}));
+  fp.append(facts); main.append(fp);
+  if(window.innerWidth < 980 && fromList) p.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ——— narrator drawer ——— */
+const drawer = $("drawer");
+function goNarr(k, id){ window.showView(k); loadCol(k).then(d => { const st = d.NR[id]; if(!st) return; setTimeout(() => { setList({type:"nums", title:"روايات " + rn(id), nums:st.list}); openHadith(st.list[0], true); }, 0); }); }
+function openNarrator(id){
+  rawiReady.then(() => {
+    const r = R[id]; if(!r) return;
+    drawer.replaceChildren(); drawer.hidden = false; drawer.scrollTop = 0;
+    const close = E("button","sbtn","إغلاق ✕"); close.type="button"; close.style.justifySelf="end"; close.onclick = () => { drawer.hidden = true; };
+    drawer.append(close);
+    const top = E("div","c-top"); const sw = E("span","sw"); sw.style.setProperty("--c", gc(r.g)); top.append(sw, E("span", null, genName(r.g) + (r.t ? " · " + r.t : ""))); drawer.append(top);
+    drawer.append(E("h2","dn", r.s));
+    if(r.g === 0) drawer.append(E("div","c-hon", "رضي الله عنه"));
+    if(r.n && r.n !== r.s) drawer.append(E("p","full-n", r.n));
+    drawer.append(symChips(r));
+    const facts = E("div","facts2");
+    COL_KEYS.forEach(k => { const [n, sh] = cnt(r, k); if(!n) return; const f = E("div","fact"); f.append(E("b", null, arN(n)), E("span", null, COLS[k].name + (sh ? "، صحابيّها في " + arN(sh) : ""))); facts.append(f); });
+    if(facts.childNodes.length) drawer.append(facts); else drawer.append(E("p","note2","لا ترد له روايات مسندة في الكتب الستة في هذه البيانات."));
+    const [, gtxt] = gradeOf(r);
+    const dl = E("dl"); const add = (k, v) => { if(!v) return; dl.append(E("dt", null, k), E("dd", null, v)); };
+    add("الكنية", r.k); add("اللقب", r.l); add("النسبة", r.ns);
+    add("رتبته عند ابن حجر", gtxt); add("قول الذهبي", r.gd);
+    add("الميلاد", r.bt); add("الوفاة", r.dt || deathTxt(r)); add("الإقامة", r.pi); add("مكان الوفاة", r.pd); add("القرابة", r.rel);
+    drawer.append(dl);
+    const life = lifeOf(r);
+    if(life) drawer.append(timeline([PROPHET_ROW, {label:r.s, life, g:r.g}], {rh:28, label:"عمر الراوي"}));
+    const tree = R2T[id];
+    if(tree){ const b = E("button","btn2","عرضه في شجرة الأنساب"); b.type="button"; b.onclick = () => { drawer.hidden = true; window.showView("tree"); window.treeSelect && window.treeSelect(tree); }; drawer.append(b); }
+    const lst = (title, obj) => {
+      const ents = Object.entries(obj).sort((a,b) => b[1]-a[1]).slice(0, 8); if(!ents.length) return;
+      drawer.append(E("div","h4", title));
+      const box = E("div","mini-list"); const mx = ents[0][1];
+      ents.forEach(([k, v]) => { const b = E("button"); b.type="button"; const mb = E("span","mb"); const i = E("i"); i.style.width = (v/mx*100) + "%"; mb.style.setProperty("--gc", gc(R[k] ? R[k].g : -1)); mb.append(i, E("span", null, rn(k))); b.append(mb, E("em", null, ar(v))); b.onclick = () => openNarrator(+k); box.append(b); });
+      drawer.append(box);
+    };
+    if(r.g !== 0) lst("أكثر من روى عنهم في الكتب الستة", Object.fromEntries(r.te || []));
+    lst("أكثر من روى عنه في الكتب الستة", Object.fromEntries(r.st || []));
+    const cd = DATA[col] && DATA[col].NR[id];
+    if(cd){
+      drawer.append(E("div","h4", "رواياته في " + COLS[col].name + " (" + arN(cd.list.length) + ")"));
+      const nums = E("div","nums");
+      cd.list.slice(0, 48).forEach(n => { const b = E("button", null, numLabel(col, DATA[col].HN[n])); b.type="button"; b.onclick = () => { window.showView(col); openHadith(n); if(window.innerWidth < 900) drawer.hidden = true; }; nums.append(b); });
+      drawer.append(nums);
+    }
+    const bb = E("div","row2");
+    COL_KEYS.forEach(k => { const [n] = cnt(r, k); if(!n) return; const b = E("button","sbtn", "رواياته في " + COLS[k].name + " (" + arN(n) + ")"); b.type="button";
+      b.onclick = () => { goNarr(k, id); if(window.innerWidth < 900) drawer.hidden = true; }; bb.append(b); });
+    if(bb.childNodes.length){ drawer.append(E("div","h4","عرضها في القائمة")); drawer.append(bb); }
+  });
+}
+window.openNarrator = openNarrator;
+document.addEventListener("keydown", e => { if(e.key === "Escape") drawer.hidden = true; });
+
+/* ——— hadith page setup per collection ——— */
+const fullLoaded = {};
+async function loadAllBooks(btn){
+  const c = col, d = D();
+  for(let i = 0; i < d.books.length; i++){ await ensureBook(c, i); if(col === c) btn.textContent = "جارٍ التحميل " + ar(Math.round((i+1)/d.books.length*100)) + "٪"; }
+  fullLoaded[c] = true; if(col === c){ btn.textContent = "البحث في النص الكامل مفعّل"; btn.setAttribute("aria-pressed","true"); }
+}
+function search(q){
+  const d = D(), t = toLatinDigits(q.trim());
+  if(!t){ setList({type:"book", bi:+$("bkBook").value}); return; }
+  if(/^\d+$/.test(t)){
+    const v = +t;
+    const ids = d.refs[v] || (d.HN[v] ? [v] : []);
+    if(ids.length === 1) openHadith(ids[0]);
+    else if(ids.length > 1){ setList({type:"nums", title:"روايات الحديث " + ar(v), nums:ids}); openHadith(ids[0], true); }
+    else setList({type:"nums", title:"لا يوجد حديث بهذا الرقم في البيانات", nums:[]});
+    return;
+  }
+  const k = nrm(t); if(k.length < 2) return;
+  const out = [];
+  for(const h of d.H){
+    let hit = nrm(h[4]).includes(k);
+    if(!hit && fullLoaded[col]){ const tx = d.txt[h[1]][h[0]]; hit = tx && nrm(tx[0]).includes(k); }
+    if(hit) out.push(h[0]);
+  }
+  setList({type:"search", title:"نتائج «" + q.trim() + "»" + (fullLoaded[col] ? "" : " في أول المتن"), nums:out});
+}
+let wired = false;
+function wire(){
+  if(wired) return; wired = true;
+  $("bkBook").onchange = () => { $("bkQ").value = ""; setList({type:"book", bi:+$("bkBook").value}); const f = listNums[0]; if(f) openHadith(f, true); };
+  let tmr; $("bkQ").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => search(e.target.value), 220); });
+  $("bkFull").onclick = e => { if(!fullLoaded[col]) loadAllBooks(e.currentTarget).then(() => search($("bkQ").value)); };
+  $("bkThul").onclick = () => {
+    const d = D();
+    if(listMode.type === "high") return setList({type:"book", bi:+$("bkBook").value});
+    const L = d.minLen;
+    setList({type:"high", title:(HIGH[L-1] || "أعلى الأسانيد") + ": " + ar(L-1) + " رواة بين الإمام " + COLS[col].short + " والنبي ﷺ", nums:d.H.filter(h => h[3].some(cc => cc.length === L && d.full(cc))).map(h => h[0])});
+    if(listNums[0]) openHadith(listNums[0], true);
+  };
+  $("bkRand").onclick = () => { const d = D(); openHadith(d.H[Math.floor(Math.random()*d.H.length)][0]); };
+  $("bkLClear").onclick = () => { $("bkQ").value = ""; setList({type:"book", bi:+$("bkBook").value}); };
+}
+async function setCol(c){
+  col = c; colShown = true; wire();
+  document.querySelectorAll("#colBar .sbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  const C = COLS[c];
+  $("hdEyebrow").textContent = C.eyebrow; $("hdTitle").textContent = C.name;
+  $("bkStats").replaceChildren(E("span","loading","جارٍ تحميل البيانات…"));
+  $("bkMain").replaceChildren(E("div","panel loading","جارٍ تحميل " + C.name + "…"));
+  $("bkList").replaceChildren(); $("bkQ").value = "";
+  const d = await loadCol(c); if(col !== c) return;
+  const sel = $("bkBook"); sel.replaceChildren();
+  d.books.forEach((b, i) => { const o = E("option", null, ar(i+1) + ". " + b + " (" + ar(d.H.filter(h => h[1] === i).length) + ")"); o.value = i; sel.append(o); });
+  const L = d.minLen; $("bkThul").textContent = HIGH[L-1] || "أعلى الأسانيد";
+  const fb = $("bkFull"); fb.textContent = fullLoaded[c] ? "البحث في النص الكامل مفعّل" : "بحث في النص الكامل"; fb.setAttribute("aria-pressed", !!fullLoaded[c]);
+  const sah = Object.keys(d.NR).filter(i => R[i] && R[i].g === 0 && d.NR[i].sah).length;
+  $("bkStats").replaceChildren();
+  [[arN(d.H.length), "رواية بأسانيدها"], [ar(d.books.length), "كتابًا"], [arN(Object.keys(d.NR).length), "راويًا"], [arN(sah), "صحابيًا وصحابية رووا فيه"]].forEach(([a,b]) => { const s = E("span"); s.append(E("b", null, a), " " + b); $("bkStats").append(s); });
+  const start = (cur[c] && d.HN[cur[c]]) ? cur[c] : d.H[0][0];
+  sel.value = d.HN[start][1]; setList({type:"book", bi:d.HN[start][1]});
+  openHadith(start, true);
+}
+
+/* ——— narrators page ——— */
+let rwCol = "bukhari", rwShown = 60, rwGenF = "all", rwWired = false;
+function hbar(box, items, color, onClick){
+  box.replaceChildren(); const mx = Math.max(...items.map(x => x.v));
+  items.forEach(it => {
+    const b = E("button", it.hi ? "hi" : null); b.type = "button"; b.style.setProperty("--c", it.color || color);
+    b.title = it.label + ": " + arN(it.v);
+    const tr = E("span","tr"); const i = E("i"); i.style.width = (it.v/mx*82) + "%"; tr.append(i, E("em", null, arN(it.v)));
+    b.append(E("span","lb", it.label), tr); b.onclick = () => onClick(it); box.append(b);
+  });
+}
+function goList(c, title, nums){ window.showView(c); const run = () => { setList({type:"nums", title, nums}); openHadith(nums[0], true); }; loadCol(c).then(() => setTimeout(run, 0)); }
+async function buildRawi(){
+  const c = rwCol, d = await loadCol(c), C = COLS[c];
+  if(c !== rwCol) return;
+  document.querySelectorAll(".colName").forEach(x => x.textContent = C.name);
+  const th = $("rwColTh"); if(th) th.textContent = "في " + C.short;
+  const ids = Object.keys(d.NR).map(Number);
+  const sah = ids.filter(i => d.NR[i].sah > 0 && R[i].g === 0).sort((a,b) => d.NR[b].sah - d.NR[a].sah);
+  hbar($("rwTop"), sah.slice(0, 20).map(i => ({label:R[i].s, v:d.NR[i].sah, id:i})), "var(--g0)", it => openNarrator(it.id));
+  const oth = ids.filter(i => R[i].g > 0 && i !== C.author).sort((a,b) => d.NR[b].n - d.NR[a].n);
+  hbar($("rwTop2"), oth.slice(0, 20).map(i => ({label:R[i].s, v:d.NR[i].n, id:i, color:gc(R[i].g)})), "var(--g1)", it => openNarrator(it.id));
+  const L0 = d.minLen;
+  $("rwStats").replaceChildren();
+  [[arN(ids.length), "راويًا في " + C.name], [arN(sah.length), "صحابيًا رووا فيه"], [arN(d.H.filter(h => h[3].some(cc => cc.length === L0 && d.full(cc))).length), "رواية من " + (HIGH[L0-1] || "أعلى الأسانيد")]].forEach(([a,b]) => { const s = E("span"); s.append(E("b", null, a), " " + b); $("rwStats").append(s); });
+  const top = sah.slice(0, 24).filter(i => R[i].d != null).sort((a,b) => lifeOf(R[a]).b - lifeOf(R[b]).b);
+  $("rwTL").replaceChildren(timeline([PROPHET_ROW, ...top.map(i => ({label:R[i].s, life:lifeOf(R[i]), g:0, id:i}))], {from:-60, to:110, rh:24, label:"أعمار أشهر الصحابة الرواة"}), genLegend(true));
+  const minFull = h => Math.min(...h[3].filter(d.full).map(cc => cc.length)) - 1;
+  const len = {}; d.H.forEach(h => { const L = minFull(h); if(isFinite(L)) len[L] = (len[L]||0) + 1; });
+  hbar($("rwLen"), Object.keys(len).map(Number).sort((a,b) => a-b).map(L => ({label: ar(L) + " رواة" + (HIGH[L] && L === L0-1 ? " (" + HIGH[L] + ")" : ""), v:len[L], L, hi:L === L0-1})), "var(--g1)",
+    it => goList(c, "أسانيد من " + ar(it.L) + " رواة", d.H.filter(h => minFull(h) === it.L).map(h => h[0])));
+  const paths = {}; d.H.forEach(h => { const seen = new Set(); h[3].forEach(cc => { if(cc.length < 4) return; const k = cc.slice(0,3).join("-"); if(!seen.has(k)){ seen.add(k); paths[k] = (paths[k]||0) + 1; } }); });
+  hbar($("rwPaths"), Object.entries(paths).sort((a,b) => b[1]-a[1]).slice(0, 14).map(([k, v]) => { const p = k.split("-").map(Number); return {label: rn(p[2]) + " عن " + rn(p[1]) + " عن " + rn(p[0]), v, k, color:"var(--g2)"}; }), "var(--g2)",
+    it => goList(c, it.label, d.H.filter(h => h[3].some(cc => cc.slice(0,3).join("-") === it.k)).map(h => h[0])));
+  if(!rwWired){
+    rwWired = true;
+    const cb = $("rwCol");
+    COL_KEYS.forEach(k => { const b = E("button","sbtn", COLS[k].name); b.type="button"; b.dataset.c = k; b.onclick = () => { rwCol = k; cb.querySelectorAll(".sbtn").forEach(x => x.setAttribute("aria-pressed", x === b)); rwShown = 60; buildRawi(); }; cb.append(b); });
+    const gbox = $("rwGen");
+    [["all","الكل"], ...GEN.map((n,g) => [String(g), n])].forEach(([k, n]) => { const b = E("button","sbtn", n); b.type="button"; b.setAttribute("aria-pressed", k === "all"); b.onclick = () => { rwGenF = k; rwShown = 60; gbox.querySelectorAll(".sbtn").forEach(x => x.setAttribute("aria-pressed", x === b)); renderDir(); }; gbox.append(b); });
+    $("rwQ").addEventListener("input", () => { rwShown = 60; renderDir(); });
+    $("rwMore").onclick = () => { rwShown += 120; renderDir(); };
+  }
+  $("rwCol").querySelectorAll(".sbtn").forEach(x => x.setAttribute("aria-pressed", x.dataset.c === rwCol));
+  renderDir();
+}
+function renderDir(){
+  const q = nrm($("rwQ").value);
+  const total = r => r.c ? r.c.filter((v, j) => j % 2 === 0).reduce((a, b) => a + b, 0) : 0;
+  let ids = Object.keys(R).map(Number).filter(i => total(R[i]) > 0);
+  if(rwGenF !== "all") ids = ids.filter(i => String(R[i].g) === rwGenF);
+  if(q) ids = ids.filter(i => nrm(R[i].n + " " + R[i].s + " " + R[i].k + " " + R[i].l).includes(q));
+  ids.sort((a,b) => cnt(R[b], rwCol)[0] - cnt(R[a], rwCol)[0] || total(R[b]) - total(R[a]));
+  const body = $("rwBody"); body.replaceChildren();
+  ids.slice(0, rwShown).forEach(i => {
+    const r = R[i]; const tr = E("tr"); tr.tabIndex = 0;
+    const td1 = E("td"); const nm = E("div","nm3"); nm.style.setProperty("--gc", gc(r.g)); nm.append(E("i"), r.s); td1.append(nm);
+    const [gcls, gtxt] = gradeOf(r); const td3 = E("td"); td3.append(E("span","grade " + gcls, shortGrade(gtxt)));
+    tr.append(td1, E("td", null, r.t ? (r.t.length > 30 ? r.t.slice(0,29) + "…" : r.t) : genName(r.g)), td3, E("td","num", r.d != null ? yr(r.d) : "—"),
+      (() => { const td = E("td"); td.append(symChips(r)); return td; })(), E("td","num", cnt(r, rwCol)[0] ? arN(cnt(r, rwCol)[0]) : "—"));
+    tr.onclick = () => openNarrator(i); tr.onkeydown = e => { if(e.key === "Enter") openNarrator(i); };
+    body.append(tr);
+  });
+  $("rwMore").hidden = ids.length <= rwShown;
+}
+
+/* ——— views ——— */
+const VIEWS = {tree:"شجرة الأنساب", hadith:"الكتب الستة", jami:"جامع العلوم والحكم", rawi:"الرواة", sources:"المصادر"};
+COL_KEYS.forEach(k => VIEWS[k] = COLS[k].name);
+let treeShown = false, colShown = false;
+window.showView = function(v){
+  if(!VIEWS[v]) v = "tree";
+  if(v === "hadith") v = col;
+  const sec = COLS[v] ? "hadith" : v;
+  document.querySelectorAll(".view").forEach(s => { s.hidden = s.id !== "view-" + sec; });
+  document.querySelectorAll("nav.tabs .tab").forEach(t => t.setAttribute("aria-current", t.dataset.v === sec ? "page" : "false"));
+  const w = $("navWhere"); if(w) w.textContent = "أنت في: " + (sec === "hadith" ? "الكتب الستة › " + VIEWS[v] : VIEWS[v]);
+  if(v === "tree" && !treeShown){ treeShown = true; requestAnimationFrame(() => { window.treeHome && window.treeHome(); }); }
+  if(sec === "hadith" && (col !== v || !cur[v] || !colShown)) setCol(v);
+  if(v === "rawi") buildRawi();
+  if(v === "jami") buildJami();
+  window.scrollTo({top:0});
+};
+document.querySelectorAll("nav.tabs .tab").forEach(t => t.addEventListener("click", () => { drawer.hidden = true; window.showView(t.dataset.v); }));
+
+/* tree card hook */
+window.bkTreeHook = function(nd, card){
+  const rid = T2R[nd.id]; if(!rid) return;
+  const box = E("div","bkhook"); card.append(box);
+  rawiReady.then(() => {
+    const r = R[rid]; if(!r) return;
+    const has = symsOf(r);
+    if(!has.length){ box.append(E("span", null, "لا ترد له روايات مسندة في الكتب الستة في هذه البيانات.")); return; }
+    box.append(E("span", null, "رواياته في الكتب الستة:"), symChips(r));
+    const row = E("div","row2");
+    has.forEach(k => { const b = E("button","sbtn", COLS[k].short + " " + arN(cnt(r,k)[0])); b.type="button"; b.onclick = () => { goNarr(k, rid); openNarrator(rid); }; row.append(b); });
+    box.append(row);
+  });
+};
+
+/* ——— جامع العلوم والحكم ——— */
+let jamiBuilt = false, jamiF = "all";
+function buildJami(){
+  if(jamiBuilt) return; jamiBuilt = true;
+  Promise.all([rawiReady, loadScript("data/jami.js")]).then(() => {
+    const J = window.JAMI, box = $("jmList");
+    const fbox = $("jmFilter");
+    [["all","الأحاديث الخمسون"],["nawawi","الأربعون النووية (١–٤٢)"],["rajab","زيادات ابن رجب (٤٣–٥٠)"]].forEach(([k, t]) => { const b = E("button","sbtn", t); b.type="button"; b.setAttribute("aria-pressed", k === "all"); b.onclick = () => { jamiF = k; fbox.querySelectorAll(".sbtn").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); }; fbox.append(b); });
+    $("jmQ").addEventListener("input", render);
+    function render(){
+      const q = nrm($("jmQ").value);
+      box.replaceChildren();
+      J.filter(j => (jamiF === "all" || (jamiF === "nawawi" ? j.n <= 42 : j.n > 42)) && (!q || nrm(j.label + " " + j.text + " " + (j.sah ? rn(j.sah) : "")).includes(q))).forEach(j => {
+        const c = E("article","jcard");
+        const top = E("div","jtop"); top.append(E("span","jn", ar(j.n)), E("span","jt", j.n <= 42 ? "من الأربعين النووية" : "من زيادات ابن رجب"));
+        c.append(top, E("h3", null, j.label));
+        if(j.text) c.append(E("p","jx", j.text + (j.text.length >= 220 ? "…" : "")));
+        if(j.sah){ const s = E("button","jsah", "عن " + rn(j.sah)); s.type="button"; s.style.setProperty("--gc", gc(R[j.sah] ? R[j.sah].g : 0)); s.onclick = () => openNarrator(j.sah); c.append(s); }
+        if(j.refs.length){
+          const rr = E("div","jrefs"); rr.append(E("span","h4","أخرجه:"));
+          j.refs.forEach(([k, uid, ref]) => { const b = E("button","sbtn", COLS[k].name + " " + ar(ref)); b.type="button"; b.onclick = () => { window.showView(k); loadCol(k).then(() => setTimeout(() => openHadith(uid), 0)); }; rr.append(b); });
+          c.append(rr);
+        }
+        if(j.note) c.append(E("p","note2", j.note));
+        box.append(c);
+      });
+    }
+    render();
+  });
+}
+
+/* collection buttons */
+(function(){
+  const bar = $("colBar"); if(!bar) return;
+  COL_KEYS.forEach(k => { const b = E("button","sbtn", COLS[k].name); b.type="button"; b.dataset.c = k; b.onclick = () => { drawer.hidden = true; window.showView(k); }; bar.append(b); });
+})();
+
+/* start: honour a link like #bukhari, #muslim, #rawi, #sources, #h123 (البخاري) or #m123 (رقم التسلسل في مسلم) or #r3732 */
+const hash = (location.hash || "").slice(1);
+const HK = {h:"bukhari", m:"muslim", d:"abudawud", t:"tirmidhi", s:"nasai", q:"ibnmajah"};
+if(/^[hmdtsq]\d+$/.test(hash)){ const c = HK[hash[0]]; cur[c] = +hash.slice(1); window.showView(c); }
+else if(/^r\d+$/.test(hash)){ window.showView("rawi"); openNarrator(+hash.slice(1)); }
+else window.showView(VIEWS[hash] ? hash : "tree");
+})();
+</script>
+
+</body></html>
